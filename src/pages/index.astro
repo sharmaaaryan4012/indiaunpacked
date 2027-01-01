@@ -14,128 +14,125 @@ const ld = {
   isAccessibleForFree: true, inLanguage: 'en-IN', spatialCoverage: 'India', dateModified: houseMeta.ls.fetchedOn,
 };
 const asOf = new Date(`${vistaAsOf}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// Who sits on four of the selection panels, counted as governing side out of three.
+const watchdogs = [
+  { id: 'stat-cec', name: 'Chief Election Commissioner', gov: 2 }, { id: 'stat-cvc', name: 'Central Vigilance Commissioner', gov: 2 },
+  { id: 'stat-cic', name: 'Chief Information Commissioner', gov: 2 }, { id: 'stat-cbi', name: 'CBI Director, with the CJI', gov: 1 },
+];
 const text = { groups, statuses, basis: basisText, dimBasis, confidence: confidenceText };
 ---
 <Base title={SITE.name} description={SITE.description} jsonLd={ld} full>
   <section class="hero" aria-label="Central Vista, New Delhi, in 3D">
     <div class="hero-copy">
-      <p class="kicker">India Unpacked</p>
-      <h1>Who actually<br />picks who runs India?</h1>
-      <p class="lede">Spin Raisina Hill. Tap a building. Every chain of power here is drawn from the Constitution and the law, seat by seat.</p>
+      <h1>Who actually picks who runs India?</h1>
+      <p class="lede">Turn the model of New Delhi and pick a building. Every chain of power here is drawn from the Constitution and the law, seat by seat.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#story">Start the story</a>
-        <a class="btn" href="/parliament/">Jump to Parliament</a>
+        <a class="quiet" href="/parliament/">Jump to Parliament</a>
       </div>
     </div>
-    <div class="scene">
     <div class="stage">
-    <canvas id="vista" aria-hidden="true"></canvas>
-    <div class="scrim" aria-hidden="true"></div>
-    <div class="vista-labels" id="vista-labels"></div>
-    <div class="skeleton" id="vista-skeleton" role="status"><span class="sr-only">Loading the 3D view</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b id="vista-bar"></b></div>
-    <p class="hero-hint mono" data-vista-avoid><span class="desk">Drag to orbit · scroll to zoom · right-drag to move · click a building</span><span class="touch">Swipe to turn · pinch to zoom · tap a building</span></p>
-    <noscript><p class="nojs">The 3D view needs JavaScript. Every landmark is also listed below.</p></noscript>
-    <div class="zoom" data-vista-avoid><button type="button" id="vista-in" aria-label="Zoom in">+</button><button type="button" id="vista-out" aria-label="Zoom out">−</button></div>
-    <p class="credit">As of {asOf} · Map data <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+      <canvas id="vista" aria-hidden="true"></canvas>
+      <div class="vista-labels" id="vista-labels"></div>
+      <div class="skeleton" id="vista-skeleton" role="status"><span class="sr-only">Loading the 3D view</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b id="vista-bar"></b></div>
+      <p class="failed" id="vista-failed" role="alert" hidden></p>
+      <noscript><p class="failed">The 3D view needs JavaScript. The pages below cover every post and committee.</p></noscript>
     </div>
-    <div class="tools" id="vista-tools" data-vista-avoid>
-      <div class="seg" role="group" aria-label="Which buildings to show">
+    <div class="bar" id="vista-tools">
+      <div class="seg ctl" role="group" aria-label="Which buildings to show">
         <button type="button" data-mode="plan" aria-pressed="true">Full plan</button><button type="button" data-mode="today" aria-pressed="false">Standing today</button>
       </div>
+      <div class="zoom ctl" role="group" aria-label="Zoom">
+        <button type="button" id="vista-out" aria-label="Zoom out"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h12" stroke="currentColor" stroke-width="2" /></svg></button><button type="button" id="vista-in" aria-label="Zoom in"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 8h12M8 2v12" stroke="currentColor" stroke-width="2" /></svg></button>
+      </div>
       <label class="goto"><span class="sr-only">Go to a building</span>
-        <select id="vista-goto"><option value="">Go to a building</option>
+        <select class="ctl" id="vista-goto"><option value="">Go to a building</option>
           {Object.entries(groups).map(([g, name]) => <optgroup label={name}>{panels.filter((p) => p.group === g).map((p) => <option value={p.id}>{p.title}</option>)}</optgroup>)}
         </select>
       </label>
-      <button type="button" class="full-view" id="vista-home" hidden>Full view</button>
-    </div>
-    <div class="overview" data-vista-avoid>
-      <div class="map"><canvas id="vista-map" role="img" aria-label="Plan of the Central Vista showing the building you are looking at"></canvas><span class="north mono" aria-hidden="true"><svg viewBox="0 0 12 16" width="10" height="14"><path d="M6 0 11 14 6 11 1 14Z" fill="currentColor" /></svg>N</span></div>
-      <div class="legend" id="vista-legend" role="group" aria-label="Show one kind of building">
-        {Object.entries(groups).map(([g, name]) => <button type="button" data-group={g} aria-pressed="false"><i></i>{name}</button>)}
+      <div class="key" id="vista-key">
+        <button type="button" class="ctl" id="vista-key-btn" aria-expanded="false" aria-controls="vista-key-body">Map and key</button>
+        <div class="key-body" id="vista-key-body" data-vista-avoid hidden>
+          <div class="map"><canvas id="vista-map" role="img" aria-label="Plan of the Central Vista. North is up."></canvas></div>
+          <div class="legend" id="vista-legend" role="group" aria-label="Show one kind of building">
+            {Object.entries(groups).map(([g, name]) => <button type="button" data-group={g} aria-pressed="false"><i></i>{name}</button>)}
+          </div>
+          <p class="how">Buildings as of {asOf}. Numbers on roofs are the ten Kartavya Bhavans. <span class="desk">Drag to turn, scroll to zoom, right-drag to move.</span><span class="touch">Swipe to turn, pinch to zoom.</span></p>
+        </div>
       </div>
+      <button type="button" class="ctl" id="vista-home" hidden>Full view</button>
+      <p class="credit">Map data <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
     </div>
-    <nav class="chips-row" id="vista-chips" aria-label="Buildings in the 3D view">
-      {panels.map((l) => <button type="button" data-pick={l.id} data-group={l.group} data-phase={l.phase ?? 'both'} aria-pressed="false">{l.title}</button>)}
-    </nav>
-    <aside class="vista-card" id="vista-card" data-vista-avoid hidden aria-live="polite">
-      <div class="card-bar"><button type="button" id="vista-prev">Previous</button><button type="button" id="vista-next">Next</button><button type="button" class="close" id="vista-close" aria-label="Back to the full view">Close</button></div>
+    <aside class="vista-card" id="vista-card" aria-label="Building" hidden>
+      <div class="card-bar"><button type="button" id="vista-prev">Previous</button><button type="button" id="vista-next">Next</button><button type="button" class="close" id="vista-close">Close</button></div>
       <div id="vista-card-body"></div>
     </aside>
-    </div>
+    <p class="sr-only" role="status" id="vista-said"></p>
   </section>
   <div class="wrap">
 
   <div class="story" id="story">
     <section class="step" data-step>
-      <p class="step-n mono">01 / The vote</p>
       <div class="step-grid">
         <div>
           <h2>543 seats. One majority line.</h2>
           <p>Every five years, voters in 543 constituencies each send one member to the Lok Sabha. Cross <Term id="majority"><span class="mono">272</span></Term> and you form the government. Right now the <Term id="nda">NDA</Term> holds <strong class="count" data-to={n('nda')}>{n('nda')}</strong>.</p>
           <p class="small muted">Lok Sabha Secretariat, fetched {houseMeta.ls.fetchedOn}. <a href="/parliament/">Every seat, by party</a></p>
-          <p class="notes mono"><span>For your notes</span> Art. 81 (543 seats) · Art. 83(2) (five years) · Art. 75(3) (majority)</p>
+          <p class="notes"><span>Law</span> Art. 81 (543 seats) · Art. 83(2) (five years) · Art. 75(3) (majority)</p>
         </div>
         <div class="fill"><Hemicycle seats={lokSabha} id="story-ls" label={`Lok Sabha: NDA ${n('nda')}, INDIA ${n('india')}, others and vacant seats`} stagger /></div>
       </div>
     </section>
 
     <section class="step" data-step>
-      <p class="step-n mono">02 / The majority picks the PM</p>
       <div class="step-grid">
         <div>
           <h2>The President appoints. The majority decides.</h2>
           <p>The President appoints as Prime Minister whoever commands the Lok Sabha (Art. 75). The PM then picks the ministers, and the <Term id="council-of-ministers">Council of Ministers'</Term> advice binds the President (Art. 74). So most "appointed by the President" posts are really chosen one step upstream.</p>
           <p><a href="/chain/#pm">Watch the PM's chain draw itself</a></p>
-          <p class="notes mono"><span>For your notes</span> Art. 75(1) (PM and ministers) · Art. 74(1) (advice binds the President)</p>
+          <p class="notes"><span>Law</span> Art. 75(1) (PM and ministers) · Art. 74(1) (advice binds the President)</p>
         </div>
-        <ol class="flow mono" aria-label="Voters to Lok Sabha to Prime Minister to President">
+        <ol class="flow" aria-label="Voters to Lok Sabha to Prime Minister to President">
           <li>Voters</li><li>Lok Sabha</li><li>Prime Minister</li><li>Council of Ministers</li><li class="soft">President signs</li>
         </ol>
       </div>
     </section>
 
     <section class="step" data-step>
-      <p class="step-n mono">03 / The panels</p>
       <div class="step-grid">
         <div>
           <h2>Six watchdogs. One chair.</h2>
           <p>The Prime Minister chairs the panels that pick the Chief Election Commissioner, the CBI Director, the Central Vigilance Commissioner, the Chief Information Commissioner, the Lokpal and the NHRC chair. Count who else sits on each and the maths changes.</p>
           <p><a href="/committees/">See each panel's split</a></p>
-          <p class="notes mono"><span>For your notes</span> CEC Act 2023, s. 7 · DSPE Act, s. 4A · CVC Act, s. 4 · RTI Act, s. 12(3) · Lokpal Act, s. 4 · PHRA, s. 4</p>
+          <p class="notes"><span>Law</span> CEC Act 2023, s. 7 · DSPE Act, s. 4A · CVC Act, s. 4 · RTI Act, s. 12(3) · Lokpal Act, s. 4 · PHRA, s. 4</p>
         </div>
         <ul class="panels">
-          <li><a href="/parliament/?committee=stat-cec"><span class="mono big">2/3</span> CEC panel from the governing side</a></li>
-          <li><a href="/parliament/?committee=stat-cvc"><span class="mono big">2/3</span> CVC panel</a></li>
-          <li><a href="/parliament/?committee=stat-cic"><span class="mono big">2/3</span> CIC panel</a></li>
-          <li><a href="/parliament/?committee=stat-cbi"><span class="mono big">1/3</span> CBI panel, with the CJI</a></li>
+          {watchdogs.map((w) => <li><a href={`/parliament/?committee=${w.id}`}><b>{w.name}</b><span class="seats" aria-hidden="true">{[0, 1, 2].map((i) => <i class:list={{ on: i < w.gov }}></i>)}</span><span>{w.gov} of 3 from the governing side</span></a></li>)}
         </ul>
       </div>
     </section>
 
     <section class="step" data-step>
-      <p class="step-n mono">04 / Judges choose judges</p>
       <div class="step-grid">
         <div>
           <h2>The one chain that skips the ballot.</h2>
           <p>Supreme Court and High Court judges are picked by the <Term id="collegium">collegium</Term>: the Chief Justice and the senior-most judges. The government can send a name back once. Removing a judge takes a special majority in both Houses.</p>
           <p><a href="/chain/#sc-judges">Trace a Supreme Court judge</a></p>
-          <p class="notes mono"><span>For your notes</span> Art. 124(2), 217(1) (appointment) · Art. 124(4) (removal)</p>
+          <p class="notes"><span>Law</span> Art. 124(2), 217(1) (appointment) · Art. 124(4) (removal)</p>
         </div>
-        <ol class="flow mono" aria-label="Collegium to President to judges">
+        <ol class="flow" aria-label="Collegium to President to judges">
           <li>CJI + 4 senior judges</li><li class="soft">Government may return once</li><li class="soft">President signs</li><li>Supreme Court judge</li>
         </ol>
       </div>
     </section>
 
     <section class="step" data-step>
-      <p class="step-n mono">05 / Live: the map is being redrawn</p>
       <div class="step-grid">
         <div>
-          <h2><span class="count mono" data-from="543" data-to="824">824</span> seats, if the Bills pass.</h2>
+          <h2><span class="count" data-from="543" data-to="824">824</span> seats, if the Bills pass.</h2>
           <p>Introduced on 30 November 2026: every state's Lok Sabha seats up by half, each state's share frozen until 2051, and a three-member Commission to redraw the boundaries (<Term id="delimitation">delimitation</Term>). Two of its three voting members trace to the Union government.</p>
           <p><a href="/delimitation/">Pick your state</a></p>
-          <p class="notes mono"><span>For your notes</span> Art. 81, 82, 170 · Constitution (132nd Amendment) Bill, 2026</p>
+          <p class="notes"><span>Law</span> Art. 81, 82, 170 · Constitution (132nd Amendment) Bill, 2026</p>
         </div>
         <div class="bars" aria-hidden="true"><span style="--w:66%">543 now</span><span style="--w:100%">824 proposed</span></div>
       </div>
@@ -145,11 +142,11 @@ const text = { groups, statuses, basis: basisText, dimBasis, confidence: confide
   <section class="deeper">
     <h2>Go deeper</h2>
     <ol class="deeper-list">
-      <li><a href="/parliament/"><span class="mono">Parliament</span> Every seat, and committees that rise out of the chamber</a></li>
-      <li><a href="/chain/"><span class="mono">The chain</span> The full appointment graph, with a play button</a></li>
-      <li><a href="/committees/"><span class="mono">Committees</span> All {committees.length} committees and panels, by party split</a></li>
-      <li><a href="/states/"><span class="mono">States</span> 28 states, 8 union territories, 6 Legislative Councils</a></li>
-      <li><a href="/delimitation/"><span class="mono">Delimitation</span> Who would redraw your constituency</a></li>
+      <li><a href="/parliament/"><b>Parliament</b> Every seat, and committees that rise out of the chamber</a></li>
+      <li><a href="/chain/"><b>The chain</b> The full appointment graph, with a play button</a></li>
+      <li><a href="/committees/"><b>Committees</b> All {committees.length} committees and panels, by party split</a></li>
+      <li><a href="/states/"><b>States</b> 28 states, 8 union territories, 6 Legislative Councils</a></li>
+      <li><a href="/delimitation/"><b>Delimitation</b> Who would redraw your constituency</a></li>
     </ol>
     <h3 class="sr-only">Landmarks in the 3D view</h3>
     <ul class="sr-only">{panels.map((l) => <li>{l.title}: {l.body}</li>)}</ul>
@@ -160,173 +157,165 @@ const text = { groups, statuses, basis: basisText, dimBasis, confidence: confide
 </Base>
 
 <style>
-  .hero { position: relative; height: calc(100svh - 65px); min-height: 520px; overflow: hidden; border-bottom: 1px solid var(--line); }
-  .scene { position: absolute; inset: 0; scroll-margin-top: 66px; }
-  .stage { position: absolute; inset: 0; }
+  /* Text in its own solid column, the scene beside it, one strip of controls underneath. */
+  .hero { display: grid; grid-template-columns: clamp(360px, 32vw, 500px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: calc(100svh - 65px); min-height: 560px; border-bottom: 1px solid var(--line); }
+  .hero-copy, .vista-card { grid-column: 1; grid-row: 1 / 3; border-right: 1px solid var(--line); }
+  .hero-copy { display: flex; flex-direction: column; gap: 24px; padding: clamp(28px, 6vh, 64px) 32px 32px var(--gutter); }
+  .hero-copy h1 { margin: 0; font-size: clamp(2.6rem, 4.3vw, 4.25rem); line-height: 1.02; text-wrap: balance; }
+  .hero-copy .lede { margin: auto 0 0; color: var(--ink-2); max-width: 38ch; text-wrap: balance; }
+  .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .hero-cta a { display: inline-flex; align-items: center; min-height: 44px; }
+  .hero-cta .btn { text-decoration: none; padding-inline: 20px; }
+  .hero-cta .quiet { color: var(--ink); text-underline-offset: 5px; text-decoration-color: var(--line-strong); }
+  .hero-cta .quiet:hover { text-decoration-color: currentColor; }
+  .stage { position: relative; grid-column: 2; grid-row: 1; overflow: hidden; scroll-margin-top: 65px; background: #1a2027; }
   #vista { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
   .vista-labels { position: absolute; inset: 0; pointer-events: none; }
-  .hero-copy { position: absolute; left: var(--gutter); top: clamp(20px, 6vh, 64px); max-width: 430px; pointer-events: none; z-index: 2; }
-  .hero-copy h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); text-shadow: 0 2px 24px rgba(13, 17, 22, 0.9); }
-  .hero-copy .lede { color: var(--ink); text-shadow: 0 1px 12px rgba(13, 17, 22, 0.95); }
-  @media (min-width: 1200px) { .hero-copy .lede { max-width: 340px; } }
-  .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; pointer-events: auto; }
-  .hero-cta .btn { text-decoration: none; display: inline-flex; align-items: center; }
-  .scrim { position: absolute; inset: 0; pointer-events: none; display: none; background: linear-gradient(90deg, rgba(13, 17, 22, 0.86), rgba(13, 17, 22, 0.55) 24%, rgba(13, 17, 22, 0) 46%); transition: opacity 400ms ease; }
-  @media (min-width: 1200px) { .scrim { display: block; } }
-  .hero-hint { max-width: none; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); margin: 0; font-size: 0.72rem; color: var(--ink); white-space: nowrap; background: rgba(13, 17, 22, 0.72); padding: 5px 12px; border-radius: 6px; pointer-events: none; }
-  .credit { position: absolute; right: 0; bottom: 0; margin: 0; max-width: none; padding: 3px 10px; font-size: 0.68rem; color: var(--ink-2); background: rgba(13, 17, 22, 0.72); }
-  .credit a { color: inherit; }
-  .zoom { position: absolute; right: var(--gutter); top: 84px; display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: rgba(13, 17, 22, 0.9); }
-  .zoom button { width: 44px; height: 44px; background: none; border: 0; color: var(--ink); font: 500 1.3rem var(--font-sans); cursor: pointer; }
-  .zoom button + button { border-top: 1px solid var(--line-strong); }
-  .tools { position: absolute; right: var(--gutter); top: 20px; z-index: 3; display: flex; gap: 10px; align-items: center; }
-  .seg { display: flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: rgba(13, 17, 22, 0.9); }
-  .seg button { min-height: 44px; padding: 0 16px; background: none; border: 0; color: var(--ink-2); font: 600 0.88rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+  .failed { position: absolute; inset: auto 24px 24px; margin: 0; }
+
+  .bar { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--gutter) 10px 16px; border-top: 1px solid var(--line); background: var(--paper); }
+  .ctl { min-height: 44px; border: 1px solid var(--line-strong); border-radius: var(--radius); background-color: var(--paper); color: var(--ink); font: 600 0.88rem var(--font-sans); white-space: nowrap; }
+  button.ctl { padding: 0 16px; cursor: pointer; } button.ctl:hover { border-color: var(--ink-2); }
+  button.ctl[aria-expanded="true"] { background: var(--paper-3); border-color: var(--ink-2); }
+  .seg, .zoom { display: flex; overflow: hidden; }
+  .seg button, .zoom button { min-height: 42px; background: none; border: 0; color: var(--ink-2); font: inherit; cursor: pointer; }
+  .seg button { padding: 0 14px; } .zoom button { display: grid; place-items: center; width: 44px; }
+  .zoom button + button { border-left: 1px solid var(--line-strong); }
+  .seg button:hover, .zoom button:hover { color: var(--ink); background: var(--paper-3); }
   .seg button[aria-pressed="true"] { background: var(--sandstone); color: #1a120a; }
-  .goto select { min-height: 44px; max-width: 210px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: rgba(13, 17, 22, 0.94); color: var(--ink); font: 600 0.88rem var(--font-sans); cursor: pointer; }
-  .overview { position: absolute; left: var(--gutter); bottom: 20px; z-index: 3; width: 330px; padding: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: rgba(13, 17, 22, 0.92); }
-  .map { position: relative; }
-  .map canvas { display: block; width: 100%; aspect-ratio: 3760 / 1380; }
-  .north { position: absolute; right: 2px; top: 0; display: flex; align-items: center; gap: 3px; font-size: 0.68rem; color: var(--ink-2); }
-  .north svg { transform: rotate(3.1deg); }
-  .legend { display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 6px; }
-  .legend button { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink-2); font: 500 0.76rem var(--font-sans); cursor: pointer; }
-  .legend button:hover { color: var(--ink); }
-  .legend button[aria-pressed="true"] { border-color: var(--line-strong); color: var(--ink); background: var(--paper-3); }
-  .vista-card { position: absolute; right: var(--gutter); top: 76px; bottom: 30px; width: min(410px, calc(100% - 2 * var(--gutter))); background: #12181f; border: 1px solid var(--line-strong); border-radius: 8px; z-index: 4; display: flex; flex-direction: column; overflow: hidden; }
-  .vista-card[hidden] { display: none; }
-  .card-bar { display: flex; flex: none; border-bottom: 1px solid var(--line); }
-  .card-bar button { min-height: 44px; padding: 0 16px; background: none; border: 0; border-right: 1px solid var(--line); color: var(--ink-2); font: 500 0.8rem var(--font-mono); cursor: pointer; }
+  .seg button:focus-visible, .zoom button:focus-visible { outline-offset: -3px; }
+  .goto { flex: 1 1 140px; max-width: 196px; } .goto select { width: 100%; padding: 0 38px 0 14px; text-overflow: ellipsis; }
+  .credit { margin: 0 0 0 auto; max-width: none; font-size: 0.75rem; color: var(--muted); }
+  .credit a { color: inherit; }
+  [hidden] { display: none !important; }
+
+  .key { position: relative; }
+  .key-body { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 4; width: 380px; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); }
+  /* Bridges the gap between the button and the key, so moving the pointer across does not close it. */
+  .key-body::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
+  .legend { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 12px; margin: 10px -8px 0; }
+  .legend button { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--ink); font: 500 0.86rem var(--font-sans); white-space: nowrap; text-align: left; cursor: pointer; }
+  .legend button:hover { background: var(--paper-2); }
+  .legend button[aria-pressed="true"] { background: var(--paper-3); }
+  .how { margin: 10px 0 0; font-size: 0.82rem; line-height: 1.5; color: var(--ink-2); }
+  .how .touch { display: none; }
+  @media (hover: none) { .how .desk { display: none; } .how .touch { display: inline; } }
+
+  .vista-card { display: flex; flex-direction: column; min-height: 0; background: var(--paper); }
+  .card-bar { display: flex; flex: none; gap: 24px; padding: 0 32px 0 var(--gutter); border-bottom: 1px solid var(--line); }
+  .card-bar button { min-height: 52px; padding: 0; background: none; border: 0; color: var(--ink-2); font: 600 0.88rem var(--font-sans); cursor: pointer; }
   .card-bar button:hover { color: var(--ink); }
-  .card-bar .close { margin-left: auto; border-right: 0; border-left: 1px solid var(--line); }
-  #vista-card-body { overflow: auto; overscroll-behavior: contain; padding: 16px 20px 20px; }
-  .hero-hint .touch { display: none; }
-  @media (hover: none), (max-width: 700px) { .hero-hint .desk { display: none; } .hero-hint .touch { display: inline; } }
-  .full-view { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); background: rgba(13, 17, 22, 0.9); color: var(--ink); font: 600 0.88rem var(--font-sans); cursor: pointer; white-space: nowrap; }
-  .full-view:hover { border-color: var(--ink-2); }
-  .full-view[hidden] { display: none; }
-  .skeleton { position: absolute; inset: 0; background: #1a2027; overflow: hidden; transition: opacity 500ms ease; }
+  .card-bar .close { margin-left: auto; color: var(--ink); }
+  #vista-card-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 24px 32px 32px var(--gutter); scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
+
+  .skeleton { position: absolute; inset: 0; border-radius: 0; background: #1a2027; animation: none; overflow: hidden; transition: opacity 500ms ease; }
   .skeleton.done { opacity: 0; pointer-events: none; }
   .skeleton i { position: absolute; background: #2a323b; border-radius: 3px; animation: pulse 1.6s ease-in-out infinite; }
-  .skeleton i:nth-of-type(1) { left: 0; right: 0; top: 60%; height: 3%; } .skeleton i:nth-of-type(2) { left: 52%; top: 36%; width: 9%; height: 15%; } .skeleton i:nth-of-type(3) { left: 64%; top: 36%; width: 9%; height: 15%; } .skeleton i:nth-of-type(4) { left: 76%; top: 36%; width: 9%; height: 15%; }
-  .skeleton i:nth-of-type(5) { left: 52%; top: 72%; width: 9%; height: 15%; } .skeleton i:nth-of-type(6) { left: 64%; top: 72%; width: 9%; height: 15%; } .skeleton i:nth-of-type(7) { left: 40%; top: 32%; width: 8%; height: 20%; }
+  .skeleton i:nth-of-type(1) { left: 0; right: 0; top: 52%; height: 3%; } .skeleton i:nth-of-type(2) { left: 42%; top: 28%; width: 12%; height: 15%; } .skeleton i:nth-of-type(3) { left: 58%; top: 28%; width: 12%; height: 15%; } .skeleton i:nth-of-type(4) { left: 74%; top: 28%; width: 12%; height: 15%; }
+  .skeleton i:nth-of-type(5) { left: 42%; top: 64%; width: 12%; height: 15%; } .skeleton i:nth-of-type(6) { left: 58%; top: 64%; width: 12%; height: 15%; } .skeleton i:nth-of-type(7) { left: 12%; top: 40%; width: 14%; height: 26%; }
   .skeleton b { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--sandstone); transform: scaleX(0); transform-origin: left; transition: transform 200ms linear; }
   @keyframes pulse { 50% { opacity: 0.45; } }
   @media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } }
-  .chips-row { display: none; }
-  @media (max-width: 1199px) {
-    .chips-row { display: flex; gap: 8px; overflow-x: auto; padding: 12px var(--gutter) 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-    .chips-row::-webkit-scrollbar { display: none; }
-    .chips-row button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink); font: 600 0.9rem var(--font-sans); white-space: nowrap; cursor: pointer; }
-    .chips-row button[hidden] { display: none; }
-    .chips-row button:active, .chips-row button[aria-pressed="true"] { border-color: var(--red-sandstone); }
-    .chips-row button[aria-pressed="true"] { background: rgba(28, 22, 16, 0.95); color: var(--ink); }
-    .scene { display: flex; flex-direction: column; }
-    .tools { order: 1; position: relative; right: auto; top: auto; padding: 12px var(--gutter) 0; }
-    .chips-row { order: 2; } .vista-card { order: 3; }
-    .overview { order: 4; position: relative; left: auto; bottom: auto; width: auto; max-width: 620px; margin: 12px var(--gutter) 20px; }
-    /* With a building open, the plan shrinks into the corner of the scene to show where you are. */
-    .hero.focused .overview { position: absolute; left: var(--gutter); top: 12px; width: 190px; margin: 0; padding: 6px; }
-    .hero.focused .legend { display: none; }
-    .legend button { min-height: 44px; padding: 0 12px; font-size: 0.84rem; }
-    .zoom { top: 12px; }
-    .hero-hint { bottom: 30px; }
-  }
-  .nojs { position: absolute; bottom: 60px; left: var(--gutter); }
-  @media (max-width: 1199px) {
-    .hero { height: auto; min-height: 0; }
-    .hero-copy { position: relative; left: auto; top: auto; padding: 28px var(--gutter) 8px; max-width: 720px; }
-    .scene { position: relative; }
-    .stage { position: relative; height: 64svh; min-height: 380px; }
-    .vista-card { position: relative; inset: auto; width: auto; margin: 12px var(--gutter) 20px; }
-    #vista-card-body { overflow: visible; }
-    .hero.focused .hero-copy { opacity: 1; }
+
+  @media (max-width: 999px) {
+    .hero { display: flex; flex-direction: column; height: auto; min-height: 0; }
+    .hero-copy, .vista-card { border-right: 0; }
+    .hero-copy { display: block; padding: 28px var(--gutter) 24px; }
+    .hero-copy h1 { font-size: clamp(2.25rem, 7.5vw, 3.6rem); max-width: 14ch; }
+    .hero-copy .lede { margin: 14px 0 16px; max-width: 56ch; font-size: 1.05rem; }
+    .stage { height: 62svh; min-height: 360px; scroll-margin-top: 0; }
+    .bar { padding: 12px var(--gutter); border-bottom: 1px solid var(--line); }
+    .vista-card { display: block; }
+    .card-bar { padding: 0 var(--gutter); } #vista-card-body { overflow: visible; padding: 20px var(--gutter) 28px; }
   }
   @media (max-width: 700px) {
-    .hero-copy h1 { font-size: 2.3rem; }
-    .hero-copy .lede { font-size: 1rem; }
-    .stage { height: 58svh; min-height: 340px; }
-    .hero-hint { bottom: 26px; }
-    .tools { flex-wrap: wrap; }
-    .seg { flex: 1 0 100%; } .seg button { flex: 1; }
-    .goto { display: none; } .full-view { flex: 1; }
-    .hero.focused .seg { flex: 2 0 0; } .seg button { padding: 0 8px; }
+    .stage { height: 54svh; min-height: 330px; }
+    .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .seg button { flex: 1; padding: 0 6px; }
+    .goto { max-width: none; } .zoom button { flex: 1; }
+    /* The key opens in the page instead of floating over a small scene. */
+    .key { position: static; display: contents; }
+    .key-body { position: static; grid-column: 1 / -1; order: 1; width: auto; }
+    .legend button { min-height: 44px; }
+    @media (max-width: 359px) { .seg, .zoom { grid-column: 1 / -1; } .legend { grid-template-columns: 1fr; } }
+    #vista-home { grid-column: 1 / -1; order: 2; } .credit { grid-column: 1 / -1; order: 3; margin: 0; }
   }
 
   .story { margin-top: 40px; }
-  .step { padding-block: clamp(48px, 10vh, 120px); border-bottom: 1px solid var(--line); opacity: 0.25; transform: translateY(24px); transition: opacity 700ms ease, transform 700ms cubic-bezier(.2,.7,.2,1); }
-  .step.in { opacity: 1; transform: none; }
-  .step-n { color: var(--red-sandstone); font-size: 0.82rem; letter-spacing: 0.06em; margin-bottom: 8px; }
-  .step h2 { margin-top: 0; font-size: clamp(1.9rem, 4.2vw, 3.1rem); }
+  .step { padding-block: clamp(56px, 11vh, 128px); border-bottom: 1px solid var(--line); }
+  .step h2 { margin-top: 0; text-wrap: balance; font-size: clamp(1.9rem, 4.2vw, 3.1rem); }
   .step-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
   @media (max-width: 820px) { .step-grid { grid-template-columns: 1fr; } }
+  .fill { width: 100%; max-width: 820px; justify-self: end; }
   .fill :global(circle) { opacity: 0; transition: opacity 240ms ease; transition-delay: calc(var(--i) * 2.2ms); }
   .step.in .fill :global(circle) { opacity: 1; }
   .flow { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0; }
-  .flow li { position: relative; padding: 14px 18px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper-2); color: var(--ink); opacity: 0; transform: translateX(-16px); transition: opacity 400ms ease, transform 400ms ease; }
+  .flow li { position: relative; padding: 14px 18px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper-2); color: var(--ink); opacity: 0; transform: translateX(-16px); transition: opacity 400ms ease, transform 400ms ease; }
   .flow li + li { margin-top: 22px; }
   .flow li + li::before { content: ''; position: absolute; left: 26px; top: -23px; width: 2px; height: 22px; background: var(--red-sandstone); }
   .flow li.soft { color: var(--muted); border-style: dashed; }
   .step.in .flow li { opacity: 1; transform: none; }
   .step.in .flow li:nth-child(2) { transition-delay: 150ms; } .step.in .flow li:nth-child(3) { transition-delay: 300ms; }
   .step.in .flow li:nth-child(4) { transition-delay: 450ms; } .step.in .flow li:nth-child(5) { transition-delay: 600ms; }
-  .panels { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .panels a { display: block; padding: 16px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper-2); color: var(--ink-2); text-decoration: none; min-height: 44px; }
-  .panels a:hover { border-color: var(--navy); }
-  .panels .big { display: block; font-size: 2rem; color: var(--red-sandstone); line-height: 1.1; }
-  .notes { margin-top: 18px; padding: 10px 12px; border-left: 0; border: 1px dashed var(--line-strong); border-radius: 8px; font-size: 0.8rem; color: var(--ink-2); max-width: 60ch; }
-  .notes span { display: block; color: var(--navy); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; margin-bottom: 4px; }
+  .panels { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .panels a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; padding: 16px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); text-decoration: none; font-size: 0.95rem; }
+  .panels b { color: var(--ink); font-size: 1.1rem; } .panels a:hover b { color: var(--navy); } .panels a > span:last-child { grid-row: 2; }
+  .seats { display: flex; gap: 6px; grid-row: 1 / 3; grid-column: 2; } .seats i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--sandstone); } .seats i.on { background: var(--sandstone); }
+  .notes { margin-top: 20px; font: 400 0.8rem/1.6 var(--font-mono); color: var(--muted); max-width: 60ch; }
+  .notes span { margin-right: 8px; font-family: var(--font-sans); font-weight: 600; color: var(--ink-2); }
   .bars { display: flex; flex-direction: column; gap: 12px; }
-  .bars span { display: block; width: 0; padding: 12px 14px; border-radius: 6px; background: var(--paper-3); color: var(--ink); font: 500 0.9rem var(--font-mono); white-space: nowrap; transition: width 1200ms cubic-bezier(.2,.7,.2,1); }
+  .bars span { display: block; width: 0; padding: 12px 14px; border-radius: 6px; background: var(--paper-3); color: var(--ink); font: 600 0.95rem var(--font-sans); white-space: nowrap; transition: width 1200ms cubic-bezier(.2,.7,.2,1); }
   .bars span + span { background: var(--red-sandstone); color: #1a0f08; }
   .step.in .bars span { width: var(--w); }
   .deeper { padding-block: 48px 0; }
   .deeper-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-  .deeper-list a { display: flex; gap: 18px; align-items: baseline; padding: 18px 4px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 1.1rem; }
+  .deeper-list a { display: flex; gap: 18px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 1.1rem; }
   .deeper-list a:hover { color: var(--navy); }
-  .deeper-list .mono { flex: 0 0 130px; color: var(--red-sandstone); font-size: 0.85rem; }
-  @media (max-width: 560px) { .deeper-list a { flex-direction: column; gap: 4px; } .deeper-list .mono { flex: none; } .panels { grid-template-columns: 1fr; } }
+  .deeper-list b { flex: 0 0 150px; }
+  @media (max-width: 560px) { .deeper-list a { flex-direction: column; gap: 4px; } .deeper-list b { flex: none; } }
 </style>
 
 <style is:global>
-  .vista-card h2 { margin: 0 0 6px; font-size: 1.55rem; } .vista-card h2:focus { outline: none; }
-  .vista-card h3 { margin: 18px 0 6px; font-size: 0.95rem; letter-spacing: 0; color: var(--sandstone); }
-  .vista-card p { font-size: 0.95rem; margin-bottom: 0.7em; }
-  .vista-card .official { color: var(--ink-2); font-size: 0.86rem; }
-  .vista-card .state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 600; font-size: 0.88rem; }
-  .vista-card .state span { flex-basis: 100%; color: var(--ink-2); font-weight: 400; }
-  .vista-card .state i, .legend i, .vista-label .t i { flex: none; width: 9px; height: 9px; border-radius: 2px; background: var(--muted); }
-  [data-group="heritage"] i { background: #d9b48a !important; } [data-group="redeveloped"] i { background: #f08a4b !important; } [data-group="building"] i { background: #5cc8b8 !important; } [data-group="announced"] i { background: none !important; border: 1.5px dashed #eee7db; }
-  .vista-card .basis { display: inline-block; font: 500 0.68rem/1.4 var(--font-mono); color: var(--ink-2); border: 1px solid var(--line-strong); border-radius: 4px; padding: 1px 6px; }
-  .vista-card .b-building { color: var(--navy-2); } .vista-card .b-unverified { border-style: dashed; }
-  .vista-card details { border-top: 1px solid var(--line); } .vista-card .mins { border-bottom: 1px solid var(--line); }
-  .vista-card summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; font-size: 0.95rem; list-style: none; }
+  /* The same mark stands for a building's status in the key, the panel and on the roofs. */
+  .mark, .legend i { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--muted); background: var(--muted); }
+  [data-group="heritage"] > i { background: var(--sandstone); border-color: var(--sandstone); }
+  [data-group="redeveloped"] > i { background: var(--red-sandstone); border-color: var(--red-sandstone); }
+  [data-group="building"] > i { position: relative; background: none; border-color: var(--red-sandstone); } [data-group="building"] > i::after { content: ''; position: absolute; inset: 50% 0 0; background: var(--red-sandstone); }
+  [data-group="announced"] > i { background: none; border: 1.5px dashed var(--ink); }
+
+  .map canvas { display: block; width: 100%; aspect-ratio: 3760 / 1380; }
+  .vista-card h2 { margin: 0 0 6px; font-size: 1.9rem; } .vista-card h2:focus { outline: none; }
+  .vista-card h3 { margin: 28px 0 8px; font-size: 1.1rem; letter-spacing: -0.01em; }
+  .vista-card p { font-size: 1rem; margin-bottom: 0.7em; }
+  .vista-card .official, .vista-card .hint { color: var(--ink-2); font-size: 0.9rem; }
+  .vista-card .state { display: flex; align-items: center; gap: 10px; margin: 12px 0 14px; font-size: 0.92rem; font-weight: 600; } .vista-card .state + .hint { margin-top: -6px; }
+  .vista-card .map { margin: 18px 0 4px; }
+  .vista-card .sub { display: block; margin-top: 2px; color: var(--ink-2); font-size: 0.86rem; font-weight: 400; }
+  .vista-card details { border-top: 1px solid var(--line); } .vista-card .mins { border-bottom: 1px solid var(--line); } .vista-card .more { margin-top: 28px; border-bottom: 1px solid var(--line); }
+  .vista-card summary { position: relative; display: block; min-height: 48px; padding: 12px 32px 12px 0; cursor: pointer; font-weight: 600; font-size: 1rem; line-height: 1.4; list-style: none; }
   .vista-card summary::-webkit-details-marker { display: none; }
-  .vista-card summary span:first-child::before { content: '+'; display: inline-block; width: 1.1em; color: var(--red-sandstone); font-family: var(--font-mono); } .vista-card details[open] > summary span:first-child::before { content: '−'; }
-  .vista-card .srcs { margin-top: 18px; } .vista-card .srcs ul { padding-left: 18px; margin: 0 0 8px; font-size: 0.86rem; } .vista-card .srcs li { padding: 3px 0; overflow-wrap: anywhere; }
-  .vista-card .chain { list-style: none; margin: 2px 0 12px; padding: 0 0 0 5px; }
-  .vista-card .chain > li { position: relative; padding: 0 0 12px 20px; font-size: 0.92rem; }
-  .vista-card .chain > li::before { content: ''; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; border-radius: 2px; background: var(--sandstone); }
-  .vista-card .chain > li:not(:last-child)::after { content: ''; position: absolute; left: 3.5px; top: 15px; bottom: -7px; width: 1px; background: var(--line-strong); }
-  .vista-card .chain > li > span { display: block; color: var(--ink-2); font-size: 0.84rem; }
-  .vista-card .depts, .vista-card .plain { margin: 2px 0 0; padding-left: 16px; font-size: 0.88rem; } .vista-card .depts li, .vista-card .plain li { padding: 2px 0; } .vista-card .plain li > span:not(.basis) { display: block; color: var(--ink-2); font-size: 0.84rem; }
-  .vista-card dl { margin: 0; border-top: 1px solid var(--line); } .vista-card dl div { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.89rem; } .vista-card dt { color: var(--ink-2); } .vista-card dd { margin: 0; }
-  .vista-card .links { display: flex; flex-direction: column; margin-top: 12px; } .vista-card .links a { font-size: 0.95rem; padding: 10px 0; }
-  .hero.focused .scrim { opacity: 0; }
-  @media (min-width: 1200px) { .hero.focused .zoom { right: calc(var(--gutter) + 422px); } .hero.focused .credit { right: auto; left: calc(var(--gutter) + 340px); bottom: 20px; } }
-  .hero-copy { transition: opacity 400ms ease; }
-  .hero.focused .hero-copy { opacity: 0; }
-  .hero.focused .hero-copy .hero-cta { pointer-events: none; }
-  .hero-hint { transition: opacity 300ms ease; }
-  .hero.focused .hero-hint { opacity: 0; }
-  .vista-label .t { display: flex; align-items: center; gap: 6px; }
-  .vista-label { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 1px; background: rgba(13, 17, 22, 0.88); color: var(--ink); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 5px 9px; font: 600 0.76rem var(--font-sans); white-space: nowrap; cursor: pointer; transition: border-color 150ms, background 150ms; }
-  .vista-label::after { content: ''; position: absolute; left: 50%; bottom: calc(-1 * var(--stem, 5px)); width: 1px; height: var(--stem, 5px); background: rgba(255, 255, 255, 0.25); }
-  .vista-label .k { display: none; font: 500 0.58rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--red-sandstone); }
-  .vista-label.on .k, .vista-label.hot .k { display: block; }
-  .vista-label:hover, .vista-label.on, .vista-label.hot { border-color: var(--red-sandstone); background: rgba(28, 22, 16, 0.95); }
-  @media (max-width: 700px) { .vista-label { padding: 4px 8px; font-size: 0.68rem; } }
-  .vista-label.hot, .vista-label.on { z-index: 2; }
+  .vista-card summary:hover { color: var(--navy-2); }
+  .vista-card summary::before, .vista-card summary::after { content: ''; position: absolute; right: 4px; top: 23px; width: 12px; height: 2px; background: var(--ink-2); } .vista-card summary::after { transform: rotate(90deg); } .vista-card details[open] > summary::after { display: none; }
+  .vista-card .srcs ul { padding-left: 18px; margin: 0 0 14px; font-size: 0.9rem; } .vista-card .srcs li { padding: 4px 0; overflow-wrap: anywhere; }
+  .vista-card .chain { list-style: none; margin: 4px 0 16px; padding: 0 0 0 2px; }
+  .vista-card .chain > li { position: relative; padding: 0 0 14px 22px; font-size: 0.95rem; }
+  .vista-card .chain > li::before { content: ''; position: absolute; left: 0; top: 7px; width: 9px; height: 9px; border-radius: 2px; background: var(--sandstone); }
+  .vista-card .chain > li:not(:last-child)::after { content: ''; position: absolute; left: 4px; top: 16px; bottom: -7px; width: 1px; background: var(--line-strong); }
+  .vista-card .depts, .vista-card .plain { margin: 2px 0 0; padding-left: 18px; font-size: 0.92rem; } .vista-card .depts li, .vista-card .plain li { padding: 3px 0; }
+  .vista-card .plain { padding: 0; list-style: none; font-size: 1rem; }
+  .vista-card dl { margin: 0; border-top: 1px solid var(--line); } .vista-card dl div { display: grid; grid-template-columns: 116px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; } .vista-card dt { color: var(--ink-2); } .vista-card dd { margin: 0; } .vista-card dd small { color: var(--ink-2); }
+  .vista-card .links { display: flex; flex-direction: column; margin-top: 20px; } .vista-card .links a { padding: 10px 0; }
+
+  /* Names stand clear above their building on a thin stem; a Kartavya Bhavan that has no room for its name keeps its number on the roof. */
+  .vista-label { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; color: var(--ink); font: 600 0.8rem/1 var(--font-sans); white-space: nowrap; visibility: hidden; }
+  .vista-label .name { display: none; padding: 7px 10px; border-radius: 4px; background: var(--paper); }
+  .vista-label .num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; border: 2px solid var(--red-sandstone); background: var(--paper); font-weight: 700; }
+  .vista-label[data-group="redeveloped"] .num { background: var(--red-sandstone); color: #1a0f08; }
+  .vista-label[data-group="announced"] .num { border: 1.5px dashed var(--ink); }
+  .vista-label.named { pointer-events: auto; cursor: pointer; } .vista-label.named .name { display: block; } .vista-label.named .num { display: none; }
+  .vista-label.named::after { content: ''; position: absolute; left: var(--at, 50%); top: 100%; width: 1px; height: var(--stem, 0px); background: var(--ink); }
+  .vista-label.hot, .vista-label.on { z-index: 2; } .vista-label.hot .name, .vista-label.on .name { background: var(--ink); color: var(--paper); }
+  @media (max-width: 700px) { .vista-label { font-size: 0.75rem; } .vista-label .name { padding: 6px 8px; } .vista-label .num { width: 22px; height: 22px; } }
 </style>
 
 <script>
@@ -335,60 +324,58 @@ const text = { groups, statuses, basis: basisText, dimBasis, confidence: confide
   import type { Panel } from '../lib/vista';
   const data = document.getElementById('vista-data')!, { panels, text } = JSON.parse(data.textContent!) as { panels: Panel[]; text: PanelText };
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-  const card = $('vista-card'), body = $('vista-card-body'), hero = document.querySelector('.hero')!, row = $('vista-chips'), skeleton = $('vista-skeleton'), goto = $<HTMLSelectElement>('vista-goto');
+  const card = $('vista-card'), body = $('vista-card-body'), copy = document.querySelector<HTMLElement>('.hero-copy')!, stage = document.querySelector('.stage')!, skeleton = $('vista-skeleton'), goto = $<HTMLSelectElement>('vista-goto');
   let mode: Mode = 'plan', current: string | null = null;
   const inMode = (p: Panel) => !p.phase || p.phase === 'both' || p.phase === mode;
 
+  // Each panel carries a small plan showing where its building stands.
+  const plan = document.createElement('canvas'); plan.dataset.locator = ''; plan.setAttribute('role', 'img'); plan.setAttribute('aria-label', 'Where this building stands in the Central Vista. North is up.');
+  const narrow = matchMedia('(max-width: 999px)');
   function show(id: string | null) {
     const p = panels.find((x) => x.id === id); current = p?.id ?? null;
-    hero.classList.toggle('focused', !!p); $('vista-home').hidden = !p; goto.value = current ?? '';
+    goto.value = current ?? ''; $('vista-home').hidden = !!p; openKey(false);
     // Opening a building that belongs to the other view switches the view with it.
     if (p && !inMode(p)) markMode(p.phase as Mode);
-    for (const b of row.querySelectorAll<HTMLButtonElement>('[data-pick]')) {
-      const on = b.dataset.pick === id; b.setAttribute('aria-pressed', String(on));
-      if (on && row.scrollWidth > row.clientWidth) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
-    }
     history.replaceState(null, '', p ? `#${p.id}` : location.pathname + location.search);
-    card.hidden = !p; if (p) { body.innerHTML = panelHtml(p, text); body.scrollTop = 0; }
+    card.hidden = !p; copy.hidden = !!p && !narrow.matches; $('vista-said').textContent = p ? `${p.title} is open` : '';
+    if (p) { body.innerHTML = panelHtml(p, text); body.querySelector('.map')!.append(plan); body.scrollTop = 0; }
   }
+  narrow.addEventListener('change', () => { copy.hidden = !!current && !narrow.matches; });
   function markMode(m: Mode) {
     mode = m; for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
-    for (const b of row.querySelectorAll<HTMLButtonElement>('[data-pick]')) b.hidden = b.dataset.phase !== 'both' && b.dataset.phase !== m;
   }
+  // The key opens on hover with a mouse and on a tap or click everywhere; a click keeps it open.
+  const key = $('vista-key'), keyBtn = $('vista-key-btn'); let pinned = false;
+  function openKey(on: boolean) { if (!on) pinned = false; $('vista-key-body').hidden = !on; keyBtn.setAttribute('aria-expanded', String(on)); }
+  key.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !narrow.matches) openKey(true); });
+  key.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pinned && !narrow.matches) openKey(false); });
+  keyBtn.addEventListener('click', () => { if (pinned) openKey(false); else { openKey(true); pinned = true; } });
   markMode('plan');
 
   const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-  const failed = (msg: string) => { skeleton.hidden = true; skeleton.style.display = 'none'; document.querySelector('.hero-hint')!.textContent = msg; };
+  const failed = (msg: string) => { skeleton.hidden = true; skeleton.style.display = 'none'; const f = $('vista-failed'); f.textContent = msg; f.hidden = false; $('vista-tools').hidden = true; };
   const wire = (v: Vista) => {
-    const close = () => v.reset();
+    const close = () => { v.reset(); $('vista-home').hidden = true; };
     $('vista-close').addEventListener('click', close); $('vista-home').addEventListener('click', close);
     $('vista-in').addEventListener('click', () => v.zoom(0.62)); $('vista-out').addEventListener('click', () => v.zoom(1.6));
     const step = (by: number) => { const l = panels.filter(inMode), i = l.findIndex((p) => p.id === current); v.select(l[(i + by + l.length) % l.length].id); };
     $('vista-prev').addEventListener('click', () => step(-1)); $('vista-next').addEventListener('click', () => step(1));
-    goto.addEventListener('change', () => v.select(goto.value || null));
+    goto.addEventListener('change', () => { if (goto.value) v.select(goto.value); else close(); });
     for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) b.addEventListener('click', () => { markMode(b.dataset.mode as Mode); v.setMode(mode); });
     for (const b of document.querySelectorAll<HTMLButtonElement>('#vista-legend button')) b.addEventListener('click', () => {
       const on = b.getAttribute('aria-pressed') !== 'true'; for (const x of document.querySelectorAll('#vista-legend button')) x.setAttribute('aria-pressed', String(on && x === b)); v.setGroup(on ? b.dataset.group! : null);
     });
-    // On phones and tablets the buildings are also a row of large chips under the scene.
-    for (const b of row.querySelectorAll<HTMLButtonElement>('[data-pick]')) b.addEventListener('click', () => {
-      if (b.getAttribute('aria-pressed') === 'true') { v.reset(); return; }
-      v.select(b.dataset.pick!);
-      // Bring the scene back into view only if most of it has scrolled away.
-      const r = document.querySelector('.stage')!.getBoundingClientRect();
-      if (r.top < -r.height / 3 || r.bottom > innerHeight + r.height / 3) document.querySelector('.stage')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) v.reset(); });
-    const open = () => { const id = location.hash.slice(1); if (panels.some((p) => p.id === id) && id !== current) v.select(id); };
+    addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('vista-key-body').hidden) { openKey(false); keyBtn.focus(); } else if (current) close(); });
+    const open = () => { const id = location.hash.slice(1); if (panels.some((p) => p.id === id) && id !== current) { v.select(id); (narrow.matches ? stage : document.body).scrollIntoView(); } };
     addEventListener('hashchange', open); open();
   };
   if (gl) {
     mountVista({
-      canvas: $<HTMLCanvasElement>('vista'), labels: $('vista-labels'), map: $<HTMLCanvasElement>('vista-map'), site: data.dataset.site!, onSelect: show,
-      landmarks: panels.map((p) => ({ id: p.id, title: p.title, short: p.short ?? p.title, num: p.num, kicker: p.kicker, group: p.group, phase: p.phase ?? 'both', height: p.dims?.height ?? 0 })),
+      canvas: $<HTMLCanvasElement>('vista'), labels: $('vista-labels'), maps: [$<HTMLCanvasElement>('vista-map'), plan], site: data.dataset.site!, onSelect: show, onMove: () => { $('vista-home').hidden = !!current; },
+      landmarks: panels.map((p) => ({ id: p.id, title: p.title, short: p.short ?? p.title, num: p.num, group: p.group, phase: p.phase ?? 'both', height: p.dims?.height ?? 0 })),
       onProgress: (k) => { $('vista-bar').style.transform = `scaleX(${k})`; },
-    }).then((v) => { skeleton.classList.add('done'); wire(v); }).catch((e) => { console.error(e); failed('The 3D view could not load. Every building is listed below.'); });
-  } else failed('Your browser cannot show the 3D view. Every landmark is listed below.');
+    }).then((v) => { skeleton.classList.add('done'); wire(v); }).catch((e) => { console.error(e); failed('The 3D view could not load. Reload the page to try again, or read on below.'); });
+  } else failed('Your browser cannot show the 3D view. The pages below cover every post and committee.');
 
   // Story: reveal each step as it scrolls in, and tick numbers up.
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

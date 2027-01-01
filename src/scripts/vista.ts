@@ -6,14 +6,16 @@ import { makeMaterials, offset as grow, pairs, type Pt } from './vista/kit';
 import { buildModel, MODELS } from './vista/models';
 import { buildGround, groundY, type Site } from './vista/ground';
 
-export interface Landmark { id: string; title: string; short: string; num?: string; kicker: string; group: string; phase: 'both' | 'plan' | 'today'; height: number }
+export interface Landmark { id: string; title: string; short: string; num?: string; group: string; phase: 'both' | 'plan' | 'today'; height: number }
 export type Mode = 'plan' | 'today';
 export interface VistaOptions {
-  canvas: HTMLCanvasElement; labels: HTMLElement; map: HTMLCanvasElement; landmarks: Landmark[]; site: string;
-  onSelect: (id: string | null) => void; onProgress?: (done: number) => void;
+  canvas: HTMLCanvasElement; labels: HTMLElement; maps: HTMLCanvasElement[]; landmarks: Landmark[]; site: string;
+  onSelect: (id: string | null) => void; onProgress?: (done: number) => void; onMove?: () => void;
 }
 export interface Vista { select(id: string | null): void; reset(): void; setMode(m: Mode): void; setGroup(g: string | null): void; zoom(by: number): void }
 
+// Named from the full view. Everything else is named on hover, or once the camera comes close.
+const NAMED = ['rashtrapati-bhavan', 'new-parliament', 'seva-teerth', 'kartavya-bhavan-1', 'india-gate', 'supreme-court'];
 // Labels win space in this order.
 const PRIORITY = ['rashtrapati-bhavan', 'new-parliament', 'india-gate', 'seva-teerth', 'kartavya-bhavan-1', 'kartavya-bhavan-2', 'kartavya-bhavan-3', 'north-block', 'south-block', 'kartavya-bhavan-4', 'kartavya-bhavan-5', 'kartavya-bhavan-6', 'kartavya-bhavan-7', 'kartavya-bhavan-8', 'kartavya-bhavan-9', 'kartavya-bhavan-10', 'krishi-bhavan', 'shastri-bhavan', 'vigyan-bhavan', 'national-war-memorial', 'samvidhan-sadan', 'kartavya-path', 'pm-residence', 'vice-presidents-enclave', 'supreme-court'];
 // Where the camera stands to look at a building, as a direction from it. The rest are seen from the Kartavya Path side.
@@ -22,7 +24,7 @@ const VIEW: Record<string, [number, number, number]> = {
   'seva-teerth': [-0.95, 0.55, -0.75], 'vice-presidents-enclave': [0.35, 0.7, 1], 'pm-residence': [0.55, 0.7, -1], 'india-gate': [-1, 0.24, 0.5], 'national-war-memorial': [-0.9, 0.62, 0.55], 'kartavya-path': [1, 0.3, 0.12],
   'national-stadium': [-1, 0.6, 0.5], 'supreme-court': [-0.35, 0.55, 1], 'national-museum': [-0.9, 0.55, -0.8], 'jawaharlal-nehru-bhawan': [0.8, 0.55, -0.9], 'rail-bhavan': [0.9, 0.55, 0.8], 'vayu-bhavan': [0.9, 0.55, -0.8],
 };
-export const GROUP_COLOR: Record<string, string> = { heritage: '#d9b48a', redeveloped: '#f08a4b', building: '#5cc8b8', announced: '#eee7db', other: '#9aa3a9' };
+export const GROUP_COLOR: Record<string, string> = { heritage: '#d9b48a', redeveloped: '#f08a4b', building: '#f08a4b', announced: '#eee7db', other: '#9aa3a9' };
 const SUN = new THREE.Vector3(-0.42, 0.5, 0.74).normalize();
 const AXIS: Pt[] = [[-560, -13], [1425, -13], [1425, 13], [-560, 13]];
 
@@ -30,7 +32,7 @@ const skyShader = (sun: THREE.Vector3) => new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: { sun: { value: sun } },
   vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `varying vec3 d; uniform vec3 sun;
-    void main(){ vec3 n = normalize(d); float h = max(n.y, 0.0); vec3 low = vec3(0.62, 0.50, 0.40), mid = vec3(0.34, 0.41, 0.49), top = vec3(0.09, 0.17, 0.29);
+    void main(){ vec3 n = normalize(d); float h = max(n.y, 0.0); vec3 low = vec3(0.47, 0.40, 0.34), mid = vec3(0.25, 0.32, 0.41), top = vec3(0.09, 0.17, 0.29);
       vec3 c = mix(low, mid, smoothstep(0.02, 0.26, h)); c = mix(c, top, smoothstep(0.18, 0.75, h)); float s = max(dot(n, normalize(vec3(sun.x, sun.y * 0.45, sun.z))), 0.0);
       c += vec3(0.5, 0.3, 0.14) * pow(s, 9.0) * 0.5 * smoothstep(0.0, 0.1, h); if (n.y < 0.0) c = mix(low, vec3(0.2, 0.19, 0.14), smoothstep(0.05, 0.4, -n.y)); gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
@@ -47,7 +49,7 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.14;
 
-  const scene = new THREE.Scene(), fog = new THREE.Fog(0xffffff, 3000, 9000); fog.color.setRGB(0.62, 0.5, 0.4); scene.fog = fog;
+  const scene = new THREE.Scene(), fog = new THREE.Fog(0xffffff, 3000, 9000); fog.color.setRGB(0.47, 0.4, 0.34); scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(36, 1, 2, 14000);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), skyShader(SUN)); sky.scale.setScalar(9500); sky.frustumCulled = false; sky.renderOrder = -100; scene.add(sky);
   {
@@ -106,7 +108,7 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
   controls.enableDamping = true; controls.dampingFactor = 0.07; controls.maxPolarAngle = Math.PI * 0.485; controls.minDistance = 45; controls.screenSpacePanning = false; controls.zoomToCursor = !phone; controls.zoomSpeed = 0.8; controls.rotateSpeed = 0.7;
   const home = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
   let idle = !reduce, idleFrom = 0, fly: { from: THREE.Vector3; to: THREE.Vector3; tFrom: THREE.Vector3; tTo: THREE.Vector3; t0: number; dur: number; lift: number } | null = null;
-  controls.addEventListener('change', () => { dirty = true; }); controls.addEventListener('start', () => { idle = false; fly = null; });
+  controls.addEventListener('change', () => { dirty = true; }); controls.addEventListener('start', () => { idle = false; fly = null; }); controls.addEventListener('end', () => { if (!selected && camera.position.distanceTo(home.pos) > home.pos.length() * 0.18) o.onMove?.(); });
   // On touch a vertical swipe scrolls the page, so one finger only ever turns the scene and never tilts it.
   const TILT = controls.maxPolarAngle, level = (on: boolean) => { const a = controls.getPolarAngle(); controls.minPolarAngle = on ? a : 0; controls.maxPolarAngle = on ? a : TILT; };
   o.canvas.addEventListener('pointerdown', (e) => level(e.pointerType === 'touch'), true);
@@ -127,14 +129,21 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
   function setMode(m: Mode) { if (m === mode) return; mode = m; paint(); shadowAt.radius = 0; if (selected && !shown(selected)) select(null); }
 
   // ---------- Labels ----------
-  const labelEls = new Map<string, HTMLButtonElement>();
+  interface Tag { el: HTMLButtonElement; nw: number; nh: number; bw: number; dy: number; named: boolean }
+  const tags = new Map<string, Tag>(), labelEls = new Map<string, HTMLButtonElement>();
   for (const l of o.landmarks) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'vista-label'; b.dataset.id = l.id; b.dataset.group = l.group; b.tabIndex = -1;
-    b.innerHTML = '<span class="k"></span><span class="t"><i></i><span></span></span>'; b.querySelector('.k')!.textContent = l.kicker; b.querySelector('.t span')!.textContent = l.num ? `KB-${l.num}` : l.short;
-    b.setAttribute('aria-label', l.title); b.addEventListener('click', () => { if (l.id !== selected) select(l.id); });
+    const b = document.createElement('button'), name = document.createElement('span'); b.type = 'button'; b.className = 'vista-label'; b.dataset.id = l.id; b.dataset.group = l.group; b.tabIndex = -1; b.setAttribute('aria-label', l.title);
+    name.className = 'name'; name.textContent = l.short; b.append(name); if (l.num) { const n = document.createElement('span'); n.className = 'num'; n.textContent = l.num; b.append(n); }
+    b.addEventListener('click', () => { if (l.id !== selected) select(l.id); });
     b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = l.id; paint(); } }); b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && hover === l.id) { hover = null; paint(); } });
-    o.labels.appendChild(b); labelEls.set(l.id, b);
+    o.labels.appendChild(b); labelEls.set(l.id, b); tags.set(l.id, { el: b, nw: 0, nh: 0, bw: 0, dy: 0, named: false });
   }
+  // Sizes are read once, and again when the type or the width changes, so moving the camera never forces a layout.
+  const measure = () => {
+    for (const t of tags.values()) { t.el.classList.remove('named'); t.named = false; } for (const t of tags.values()) t.bw = t.el.offsetWidth;
+    for (const t of tags.values()) t.el.classList.add('named'); for (const t of tags.values()) { t.nw = t.el.offsetWidth; t.nh = t.el.offsetHeight; t.named = true; } dirty = true;
+  };
+  document.fonts?.ready.then(measure);
 
   // ---------- Pointer ----------
   // A tap is a short press that barely moves; anything else is the visitor turning the scene.
@@ -157,66 +166,67 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
   });
 
   // ---------- Framing ----------
-  const CORE: THREE.Vector3[] = []; for (const [x, z] of [[-1560, -100], [-1560, 100], [-737, -600], [-600, 470], [1291, -360], [1500, 60], [1190, -200], [880, 330]]) CORE.push(new THREE.Vector3(x, groundY(x, z) + 20, z));
+  const CORE: THREE.Vector3[] = []; for (const [x, z] of [[-1480, -60], [-1480, 60], [-700, -420], [-600, 420], [1291, -300], [1440, 0], [1190, -200], [880, 330]]) CORE.push(new THREE.Vector3(x, groundY(x, z) + 20, z));
   const probe = new THREE.PerspectiveCamera(), q = new THREE.Vector3();
   function reach(dir: THREE.Vector3, target: THREE.Vector3) {
-    probe.copy(camera); probe.clearViewOffset(); let lo = 400, hi = 7000;
-    const fits = (d: number) => { probe.position.copy(target).addScaledVector(dir, d); probe.lookAt(target); probe.updateMatrixWorld(); return CORE.every((c) => { q.copy(c).project(probe); return Math.abs(q.x) < 0.95 && q.y < 0.8 && q.y > -0.86; }); };
+    probe.copy(camera); let lo = 400, hi = 7000;
+    const fits = (d: number) => { probe.position.copy(target).addScaledVector(dir, d); probe.lookAt(target); probe.updateMatrixWorld(); return CORE.every((c) => { q.copy(c).project(probe); return Math.abs(q.x) < 0.94 && q.y < 0.86 && q.y > -0.92; }); };
     for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; } return hi;
   }
-  // Small screens look up the axis from the south-east, at whichever heading lets the camera sit closest.
+  // Looks up the axis from the south-east, at whichever heading lets the camera sit closest.
   function frame() {
-    const target = new THREE.Vector3(-60, 0, -40); let best = Infinity; const dir = new THREE.Vector3(), rise = camera.aspect < 0.9 ? 0.62 : 0.5;
+    const target = new THREE.Vector3(-60, 0, -40); let best = Infinity; const dir = new THREE.Vector3(), rise = camera.aspect < 0.9 ? 0.8 : 0.62;
     for (let deg = 15; deg <= 84; deg += 4) { const a = (deg * Math.PI) / 180, d = new THREE.Vector3(Math.sin(a), rise, Math.cos(a)).normalize(), r = reach(d, target); if (r < best) { best = r; dir.copy(d); } }
     home.target.copy(target); home.pos.copy(target).addScaledVector(dir, best);
   }
-  let wide = false, offX = -0.16;
-  function shift(snap = false) {
-    if (!wide) return; const goal = selected ? 0.13 : -0.16; if (!snap && Math.abs(goal - offX) < 0.0005) return;
-    offX = snap ? goal : offX + (goal - offX) * 0.08; dirty = true; const w = o.canvas.clientWidth, h = o.canvas.clientHeight; camera.setViewOffset(w, h, w * offX, 0, w, h);
-  }
   const size = () => {
     const w = o.canvas.clientWidth, h = o.canvas.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h * 0.9 ? 46 : 36; camera.updateProjectionMatrix(); wide = w >= 1150;
-    if (wide) { home.pos.set(1720, 700, 1290); home.target.set(120, 0, -30); } else { camera.clearViewOffset(); frame(); }
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h * 0.9 ? 46 : 36; camera.updateProjectionMatrix(); frame();
     controls.maxDistance = Math.max(4200, home.pos.distanceTo(home.target) * 1.25);
     if (!selected && !fly && idle) { camera.position.copy(home.pos); controls.target.copy(home.target); }
-    shift(true); sizeMap(); dirty = true;
+    measure(); dirty = true;
   };
 
   // ---------- Overview map ----------
-  const B = [-1760, -760, 2000, 620], mc = o.map.getContext('2d')!; let mapBase: HTMLCanvasElement | null = null, mapKey = '', ms = 1;
-  const mx = (x: number) => (x - B[0]) * ms, mz = (z: number) => (z - B[1]) * ms;
-  const trace = (g: CanvasRenderingContext2D, p: Pt[]) => { g.beginPath(); for (const [x, z] of p) g.lineTo(mx(x), mz(z)); g.closePath(); };
-  function sizeMap() {
-    const w = o.map.clientWidth; if (!w) return; const r = Math.min(devicePixelRatio, 2); ms = (w * r) / (B[2] - B[0]); o.map.width = w * r; o.map.height = (B[3] - B[1]) * ms; mapBase = null; mapKey = '';
-  }
-  function drawMap() {
-    if (!o.map.width || !o.map.clientWidth) return;
-    const key = [selected, hover, mode, group, camera.position.x | 0, camera.position.z | 0, controls.target.x | 0, controls.target.z | 0].join(); if (key === mapKey) return; mapKey = key;
-    if (!mapBase) {
-      mapBase = document.createElement('canvas'); mapBase.width = o.map.width; mapBase.height = o.map.height; const g = mapBase.getContext('2d')!; g.lineCap = g.lineJoin = 'round';
-      g.fillStyle = 'rgba(95,125,70,0.34)'; for (const r of [...site.park, ...site.lawn, ...site.wood]) { trace(g, pairs(r)); g.fill(); } g.fillStyle = 'rgba(92,160,170,0.6)'; for (const r of site.water) { trace(g, pairs(r)); g.fill(); }
-      g.strokeStyle = 'rgba(238,231,219,0.2)'; for (const [w, k, a] of site.roads) { if (k > 1) continue; g.beginPath(); for (const [x, z] of pairs(a)) g.lineTo(mx(x), mz(z)); g.lineWidth = Math.max(0.8, w * ms); if (k === 0) g.strokeStyle = 'rgba(240,190,140,0.6)'; g.stroke(); g.strokeStyle = 'rgba(238,231,219,0.2)'; }
+  const B = [-1760, -760, 2000, 620];
+  const plans = o.maps.map((map) => {
+    const mc = map.getContext('2d')!; let mapBase: HTMLCanvasElement | null = null, mapKey = '', ms = 1;
+    const mx = (x: number) => (x - B[0]) * ms, mz = (z: number) => (z - B[1]) * ms;
+    const trace = (g: CanvasRenderingContext2D, p: Pt[]) => { g.beginPath(); for (const [x, z] of p) g.lineTo(mx(x), mz(z)); g.closePath(); };
+    function sizeMap() {
+      const w = map.clientWidth; if (!w) return; const r = Math.min(devicePixelRatio, 2); ms = (w * r) / (B[2] - B[0]); map.width = w * r; map.height = (B[3] - B[1]) * ms; mapBase = null; mapKey = '';
     }
-    mc.clearRect(0, 0, o.map.width, o.map.height); mc.drawImage(mapBase, 0, 0); const dpr = o.map.width / o.map.clientWidth;
-    for (const l of o.landmarks) {
-      const fp = site.landmarks[l.id]; if (!fp || !shown(l.id)) continue; const on = l.id === selected || l.id === hover, dim = !!group && l.group !== group;
-      mc.globalAlpha = dim ? 0.25 : 1; for (const r of fp.o) { trace(mc, pairs(r)); mc.fillStyle = on ? '#fff3df' : GROUP_COLOR[l.group]; mc.strokeStyle = mc.fillStyle; if (l.group === 'announced' && !on) { mc.fillStyle = 'rgba(238,231,219,0.18)'; mc.fill(); mc.lineWidth = dpr * 0.9; mc.stroke(); } else mc.fill(); }
-      if (l.id === selected) { mc.strokeStyle = '#f08a4b'; mc.lineWidth = 2 * dpr; const pad = 5 * dpr; mc.strokeRect(mx(fp.c[0] - fp.size[0] / 2) - pad, mz(fp.c[1] - fp.size[1] / 2) - pad, fp.size[0] * ms + pad * 2, fp.size[1] * ms + pad * 2); }
+    function drawMap() {
+      // The small plan in a panel steps aside for the few buildings that stand beyond its edge.
+      if (map.dataset.locator !== undefined && selected && map.parentElement) { const c = site.landmarks[selected]?.c; map.parentElement.hidden = !!c && (c[0] < B[0] || c[0] > B[2] || c[1] < B[1] || c[1] > B[3]); }
+      if (!map.width || !map.clientWidth) return;
+      const key = [selected, hover, mode, group, camera.position.x | 0, camera.position.z | 0, controls.target.x | 0, controls.target.z | 0].join(); if (key === mapKey) return; mapKey = key;
+      if (!mapBase) {
+        mapBase = document.createElement('canvas'); mapBase.width = map.width; mapBase.height = map.height; const g = mapBase.getContext('2d')!; g.lineCap = g.lineJoin = 'round';
+        g.fillStyle = 'rgba(95,125,70,0.34)'; for (const r of [...site.park, ...site.lawn, ...site.wood]) { trace(g, pairs(r)); g.fill(); } g.fillStyle = 'rgba(92,160,170,0.6)'; for (const r of site.water) { trace(g, pairs(r)); g.fill(); }
+        g.strokeStyle = 'rgba(238,231,219,0.2)'; for (const [w, k, a] of site.roads) { if (k > 1) continue; g.beginPath(); for (const [x, z] of pairs(a)) g.lineTo(mx(x), mz(z)); g.lineWidth = Math.max(0.8, w * ms); if (k === 0) g.strokeStyle = 'rgba(240,190,140,0.6)'; g.stroke(); g.strokeStyle = 'rgba(238,231,219,0.2)'; }
+      }
+      mc.clearRect(0, 0, map.width, map.height); mc.drawImage(mapBase, 0, 0); const dpr = map.width / map.clientWidth;
+      for (const l of o.landmarks) {
+        const fp = site.landmarks[l.id]; if (!fp || !shown(l.id)) continue; const on = l.id === selected || l.id === hover, dim = !!group && l.group !== group;
+        mc.globalAlpha = dim ? 0.25 : 1; for (const r of fp.o) { trace(mc, pairs(r)); mc.fillStyle = on ? '#fff3df' : GROUP_COLOR[l.group]; mc.strokeStyle = mc.fillStyle; if ((l.group === 'announced' || l.group === 'building') && !on) { mc.fillStyle = l.group === 'building' ? 'rgba(240,138,75,0.4)' : 'rgba(238,231,219,0.08)'; mc.fill(); mc.lineWidth = dpr * 1.2; if (l.group === 'announced') mc.setLineDash([2.5 * dpr, 1.5 * dpr]); mc.stroke(); mc.setLineDash([]); } else mc.fill(); }
+        if (l.id === selected) { mc.strokeStyle = '#f08a4b'; mc.lineWidth = 2 * dpr; const pad = 5 * dpr; mc.strokeRect(mx(fp.c[0] - fp.size[0] / 2) - pad, mz(fp.c[1] - fp.size[1] / 2) - pad, fp.size[0] * ms + pad * 2, fp.size[1] * ms + pad * 2); }
+      }
+      mc.globalAlpha = 1;
+      // The camera's position and what it is looking at.
+      const cx = Math.min(map.width - 5 * dpr, Math.max(5 * dpr, mx(camera.position.x))), cz = Math.min(map.height - 5 * dpr, Math.max(5 * dpr, mz(camera.position.z)));
+      mc.strokeStyle = 'rgba(255,255,255,0.55)'; mc.lineWidth = dpr; mc.beginPath(); mc.moveTo(cx, cz); mc.lineTo(mx(controls.target.x), mz(controls.target.z)); mc.stroke(); mc.fillStyle = '#fff'; mc.beginPath(); mc.arc(cx, cz, 3 * dpr, 0, 7); mc.fill();
     }
-    mc.globalAlpha = 1;
-    // The camera's position and what it is looking at.
-    const cx = Math.min(o.map.width - 5 * dpr, Math.max(5 * dpr, mx(camera.position.x))), cz = Math.min(o.map.height - 5 * dpr, Math.max(5 * dpr, mz(camera.position.z)));
-    mc.strokeStyle = 'rgba(255,255,255,0.55)'; mc.lineWidth = dpr; mc.beginPath(); mc.moveTo(cx, cz); mc.lineTo(mx(controls.target.x), mz(controls.target.z)); mc.stroke(); mc.fillStyle = '#fff'; mc.beginPath(); mc.arc(cx, cz, 3 * dpr, 0, 7); mc.fill();
-  }
-  const mapPick = (e: MouseEvent) => {
-    const r = o.map.getBoundingClientRect(), k = (B[2] - B[0]) / r.width, x = B[0] + (e.clientX - r.left) * k, z = B[1] + (e.clientY - r.top) * k; let best: string | null = null, d = 60 * (phone ? 2 : 1);
-    for (const l of o.landmarks) { const fp = site.landmarks[l.id]; if (!fp || !shown(l.id)) continue; const q = Math.hypot(Math.max(0, Math.abs(x - fp.c[0]) - fp.size[0] / 2), Math.max(0, Math.abs(z - fp.c[1]) - fp.size[1] / 2)); if (q < d) { d = q; best = l.id; } } return best;
-  };
-  o.map.addEventListener('click', (e) => { const id = mapPick(e); if (id && id !== selected) select(id); });
-  o.map.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const id = mapPick(e); o.map.style.cursor = id ? 'pointer' : 'default'; o.map.title = id ? info.get(id)!.title : ''; if (id !== hover) { hover = id; paint(); } });
-  o.map.addEventListener('pointerleave', () => { if (hover) { hover = null; paint(); } });
+    const mapPick = (e: MouseEvent) => {
+      const r = map.getBoundingClientRect(), k = (B[2] - B[0]) / r.width, x = B[0] + (e.clientX - r.left) * k, z = B[1] + (e.clientY - r.top) * k; let best: string | null = null, d = 60 * (phone ? 2 : 1);
+      for (const l of o.landmarks) { const fp = site.landmarks[l.id]; if (!fp || !shown(l.id)) continue; const q = Math.hypot(Math.max(0, Math.abs(x - fp.c[0]) - fp.size[0] / 2), Math.max(0, Math.abs(z - fp.c[1]) - fp.size[1] / 2)); if (q < d) { d = q; best = l.id; } } return best;
+    };
+    map.addEventListener('click', (e) => { const id = mapPick(e); if (id && id !== selected) select(id); });
+    map.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const id = mapPick(e); map.style.cursor = id ? 'pointer' : 'default'; map.title = id ? info.get(id)!.title : ''; if (id !== hover) { hover = id; paint(); } });
+    map.addEventListener('pointerleave', () => { if (hover) { hover = null; paint(); } });
+    new ResizeObserver(() => { sizeMap(); dirty = true; }).observe(map);
+    return drawMap;
+  });
 
   // ---------- Loop ----------
   // One shadow map covers whatever the camera is looking at, and is redrawn only when that changes.
@@ -227,7 +237,7 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
     Object.assign(shadowAt, { x: t.x, z: t.z, radius: r }); const c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 10; c.far = r * 2 + 1400; c.updateProjectionMatrix();
     sun.target.position.set(t.x, 0, t.z); sun.position.copy(sun.target.position).addScaledVector(SUN, r + 700); sun.shadow.normalBias = r / 900; sun.shadow.radius = r > 900 ? 1.5 : 3; renderer.shadowMap.needsUpdate = true;
   }
-  new ResizeObserver(size).observe(o.canvas); size(); new ResizeObserver(() => { sizeMap(); dirty = true; }).observe(o.map);
+  new ResizeObserver(size).observe(o.canvas); size();
   let visible = true; new IntersectionObserver(([e]) => { visible = e.isIntersecting; dirty = true; }).observe(o.canvas);
   paint();
 
@@ -235,21 +245,37 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
   let ratio = maxRatio, slow = 0, last = 0, still = 0;
   function labels() {
     const w = o.canvas.clientWidth, h = o.canvas.clientHeight, c0 = o.canvas.getBoundingClientRect(), placed: { l: number; t: number; r: number; b: number }[] = [];
-    const avoid = (el: Element) => { const r = el.getBoundingClientRect(); if (r.width) placed.push({ l: r.left - c0.left, t: r.top - c0.top, r: r.right - c0.left, b: r.bottom - c0.top }); };
-    // Labels stay clear of the headline and of the controls that float over the scene.
-    const copy = o.canvas.closest('.hero')?.querySelector<HTMLElement>('.hero-copy'); if (copy && !selected && getComputedStyle(copy).position === 'absolute') for (const el of copy.children) avoid(el);
-    for (const el of o.canvas.closest('.scene')?.querySelectorAll<HTMLElement>('[data-vista-avoid]') ?? []) if (!el.hidden && getComputedStyle(el).position === 'absolute') avoid(el);
-    const rank = (id: string) => { if (id === selected || id === hover) return -1; const k = PRIORITY.indexOf(id); return k < 0 ? 99 : k; }, hits = (r: { l: number; t: number; r: number; b: number }) => placed.some((p) => r.l < p.r && r.r > p.l && r.t < p.b && r.b > p.t);
-    const range = Math.max(1500, camera.position.distanceTo(controls.target) * 1.9);
-    // Read every size first, then write, so the browser lays the labels out once.
-    const list = [...labelEls].sort((a, b) => rank(a[0]) - rank(b[0])).map(([id, el]) => ({ id, el, lw: el.offsetWidth, lh: el.offsetHeight }));
-    for (const { id, el, lw, lh } of list) {
-      const a = anchors.get(id)!; v.copy(a).project(camera); const force = id === hover || id === selected;
-      const off = !shown(id) || v.z > 1 || Math.abs(v.x) > 1.02 || Math.abs(v.y) > 1.02 || (!force && ((!!group && info.get(id)!.group !== group) || a.distanceTo(camera.position) > range));
-      const ax = ((v.x + 1) / 2) * w, ay = ((1 - v.y) / 2) * h; let y = ay, clash = !force;
-      if (!force && !off) for (const dy of [0, -lh - 5, -2 * (lh + 5)]) { const r = { l: ax - lw / 2 - 3, t: ay + dy - lh - 3, r: ax + lw / 2 + 3, b: ay + dy + 3 }; if (!hits(r) && r.l >= 0 && r.r <= w && r.t >= 0) { y = ay + dy; clash = false; break; } }
-      const show = !off && !clash; if (show) placed.push({ l: ax - lw / 2 - 3, t: y - lh - 3, r: ax + lw / 2 + 3, b: y + 3 });
-      el.style.transform = `translate(${ax.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`; el.style.setProperty('--stem', `${Math.round(5 + ay - y)}px`); el.style.visibility = show ? 'visible' : 'hidden'; el.classList.toggle('hot', id === hover);
+    for (const el of o.canvas.closest('.hero')?.querySelectorAll<HTMLElement>('[data-vista-avoid]') ?? []) { const r = el.getBoundingClientRect(); if (r.width && r.top < c0.bottom) placed.push({ l: r.left - c0.left, t: r.top - c0.top, r: r.right - c0.left, b: r.bottom - c0.top }); }
+    const rank = (id: string) => { if (id === selected || id === hover) return -1; const n = NAMED.indexOf(id); if (n >= 0) return n; const k = PRIORITY.indexOf(id); return k < 0 ? 99 : 10 + k; }, hits = (r: { l: number; t: number; r: number; b: number }) => placed.some((p) => r.l < p.r && r.r > p.l && r.t < p.b && r.b > p.t);
+    const list = [...tags].sort((a, b) => rank(a[0]) - rank(b[0])), at = new Map<string, { x: number; y: number; nx: number; ny: number; top: number; near: boolean }>(); let names = 0;
+    for (const [id] of list) {
+      const a = anchors.get(id)!; v.copy(a).project(camera); if (!shown(id) || v.z > 1 || Math.abs(v.x) > 0.98 || Math.abs(v.y) > 1) continue;
+      const x = ((v.x + 1) / 2) * w, y = ((1 - v.y) / 2) * h, fp = site.landmarks[id]; let top = y;
+      // A name sits above the highest point its building reaches on screen, so it never covers the building.
+      if (fp) for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.set(a.x + (i * fp.size[0]) / 2, a.y, a.z + (j * fp.size[1]) / 2).project(camera); if (v.z < 1) top = Math.min(top, ((1 - v.y) / 2) * h); }
+      at.set(id, { x, y, nx: x, ny: y, top: Math.max(top, y - h * 0.3), near: a.distanceTo(camera.position) < 850 });
+    }
+    // Numbers hold their place on the roofs first, and names then fit around them.
+    const nums = [...at].filter(([id]) => tags.get(id)!.bw).map(([, p]) => p), gap = (tags.get('kartavya-bhavan-1')?.bw ?? 24) + 2;
+    for (let n = 0; n < 6; n++) for (let i = 0; i < nums.length; i++) for (let j = 0; j < i; j++) {
+      const a = nums[i], b = nums[j], dx = a.nx - b.nx, dy = a.ny - b.ny; if (Math.abs(dx) >= gap || Math.abs(dy) >= gap) continue;
+      if (gap - Math.abs(dx) < gap - Math.abs(dy)) { const k = ((gap - Math.abs(dx)) / 2) * (dx < 0 ? -1 : 1); a.nx += k; b.nx -= k; } else { const k = ((gap - Math.abs(dy)) / 2) * (dy < 0 ? -1 : 1); a.ny += k; b.ny -= k; }
+    }
+    for (const [id, p] of at) { const t = tags.get(id)!; if (t.bw && id !== selected && id !== hover) placed.push({ l: p.nx - 13, t: p.ny - 13, r: p.nx + 13, b: p.ny + 13 }); }
+    for (const [id, t] of list) {
+      const p = at.get(id), force = id === hover || id === selected, other = !!group && info.get(id)!.group !== group; let named = false, dy = 0;
+      if (p && (force || (!other && names < (phone ? 5 : 9) && (NAMED.includes(id) || p.near || (!!group && !t.bw))))) {
+        // A name that is already up stays put while the pointer is on it.
+        for (const d of force && t.named ? [t.dy, 0] : [0, -t.nh - 6]) {
+          const cx = Math.min(w - t.nw / 2 - 6, Math.max(t.nw / 2 + 6, p.x)), r = { l: cx - t.nw / 2 - 4, t: p.top - 8 + d - t.nh - 4, r: cx + t.nw / 2 + 4, b: p.top - 8 + d + 4 };
+          if (r.l >= 0 && r.r <= w && r.t >= 0 && !hits(r)) { named = true; dy = d; placed.push(r); break; }
+        }
+        if (!named && force) named = true; if (named) names++;
+      }
+      const number = !!p && !named && !!t.bw && !other, el = t.el; if (named !== t.named) { el.classList.toggle('named', named); t.named = named; } t.dy = dy;
+      el.style.visibility = named || number ? 'visible' : 'hidden'; el.classList.toggle('hot', id === hover); if (!p) continue;
+      if (named) { const y = Math.max(t.nh + 2, p.top - 8 + dy), x = Math.min(w - t.nw / 2 - 6, Math.max(t.nw / 2 + 6, p.x)); el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`; el.style.setProperty('--stem', `${Math.max(0, Math.round(p.y - y))}px`); el.style.setProperty('--at', `${Math.round(t.nw / 2 + p.x - x)}px`); }
+      else el.style.transform = `translate(${p.nx.toFixed(1)}px, ${p.ny.toFixed(1)}px) translate(-50%, -50%)`;
     }
   }
   const tick = (now: number) => {
@@ -258,12 +284,11 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
       const f = fly, k = Math.min(1, (now - f.t0) / f.dur), e = ease(Math.max(0, k)); camera.position.lerpVectors(f.from, f.to, e); camera.position.y += Math.sin(e * Math.PI) * f.lift; controls.target.lerpVectors(f.tFrom, f.tTo, e); if (k >= 1) fly = null; dirty = true;
     } else if (idle) {
       // A slow drift until the visitor takes over, or for half a minute.
-      idleFrom ||= now; const t = (now - idleFrom) / 1000, a = 0.07 * Math.sin(t / 5); if (t > 5 * Math.PI * 2) idle = false;
+      idleFrom ||= now; const t = (now - idleFrom) / 1000, a = 0.04 * Math.sin(t / 5); if (t > 5 * Math.PI * 2) idle = false;
       camera.position.copy(home.target).add(v.copy(home.pos).sub(home.target).applyAxisAngle(Y, a)); dirty = true;
     }
     const t = controls.target; t.x = Math.min(2700, Math.max(-1800, t.x)); t.z = Math.min(700, Math.max(-1200, t.z)); t.y = Math.min(70, Math.max(0, t.y));
     controls.update(); const floor = groundY(camera.position.x, camera.position.z) + 5; if (camera.position.y < floor) { camera.position.y = floor; camera.lookAt(t); }
-    shift();
     if (!dirty) {
       // At rest: bring back full sharpness once, then stop drawing.
       last = 0; if (still === 0) still = now; if (ratio < maxRatio && now - still > 220) { ratio = maxRatio; renderer.setPixelRatio(ratio); renderer.setSize(o.canvas.clientWidth, o.canvas.clientHeight, false); dirty = true; slow = -30; } else return;
@@ -273,19 +298,19 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
     }
     last = now; dirty = false;
     const d = camera.position.distanceTo(t), near = Math.max(1.5, Math.min(60, d * 0.02)); if (Math.abs(near - camera.near) > near * 0.1) { camera.near = near; camera.updateProjectionMatrix(); }
-    fog.near = Math.max(500, d * 0.75); fog.far = Math.max(4600, d * 2.5); sky.position.copy(camera.position);
+    fog.near = Math.max(1400, d * 1.1); fog.far = Math.max(6500, d * 3.6); sky.position.copy(camera.position);
     if (trees.lod(camera.position)) renderer.shadowMap.needsUpdate = true;
-    fitShadow(); renderer.render(scene, camera); labels(); drawMap();
+    fitShadow(); renderer.render(scene, camera); labels(); for (const draw of plans) draw();
   };
   requestAnimationFrame(tick); o.onProgress?.(1);
   const api: Vista = {
     select, reset: () => select(null), setMode, setGroup(g) { group = g; paint(); },
-    zoom(by) { const off = camera.position.clone().sub(controls.target); off.setLength(Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length() * by))); idle = false; flyTo(controls.target.clone().add(off), controls.target.clone()); },
+    zoom(by) { const off = camera.position.clone().sub(controls.target); off.setLength(Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length() * by))); idle = false; flyTo(controls.target.clone().add(off), controls.target.clone()); if (!selected) o.onMove?.(); },
   };
   if (import.meta.env.DEV) Object.assign(window, { __vista: { api, camera, controls, renderer, scene, missing: ids.filter((i) => !MODELS[i]), stop() { idle = false; fly = null; },
     sheet(views: number[][], cols: number, W = 1440, H = 860) {
       const c = document.createElement('canvas'), w = W / cols, h = H / Math.ceil(views.length / cols); c.width = W; c.height = H; c.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;z-index:9999`; const g = c.getContext('2d')!; idle = false; fly = null;
-      views.forEach((v, i) => { camera.clearViewOffset(); camera.aspect = w / h; camera.near = 2; camera.updateProjectionMatrix(); camera.position.set(v[0], v[1], v[2]); controls.target.set(v[3], v[4], v[5]); camera.lookAt(controls.target); camera.updateMatrixWorld(); sky.position.copy(camera.position); trees.lod(camera.position); shadowAt.radius = 0; fitShadow(); renderer.shadowMap.needsUpdate = true; renderer.setSize(w * 2, h * 2, false); renderer.render(scene, camera); g.drawImage(o.canvas, (i % cols) * w, Math.floor(i / cols) * h, w, h); });
+      views.forEach((v, i) => { camera.aspect = w / h; camera.near = 2; camera.updateProjectionMatrix(); camera.position.set(v[0], v[1], v[2]); controls.target.set(v[3], v[4], v[5]); camera.lookAt(controls.target); camera.updateMatrixWorld(); sky.position.copy(camera.position); trees.lod(camera.position); shadowAt.radius = 0; fitShadow(); renderer.shadowMap.needsUpdate = true; renderer.setSize(w * 2, h * 2, false); renderer.render(scene, camera); g.drawImage(o.canvas, (i % cols) * w, Math.floor(i / cols) * h, w, h); });
       document.getElementById('sheet')?.remove(); c.id = 'sheet'; document.body.append(c); size();
     }, look(x: number, y: number, z: number, tx: number, ty: number, tz: number) { idle = false; fly = null; camera.position.set(x, y, z); controls.target.set(tx, ty, tz); dirty = true; } } });
   return api;

@@ -7,7 +7,6 @@ const kinds = [...new Set(Object.values(sources).map((s) => s.kind))];
 const size = (p: (typeof panels)[number]) => !p.dims ? '' : [`${p.dims.height} m high (${dimBasis[p.dims.heightBasis].toLowerCase()})`, p.dims.floors ? `${p.dims.floors} floors (${dimBasis[p.dims.floorsBasis!].toLowerCase()})` : ''].filter(Boolean).join(', ');
 ---
 <Base title="Sources" description="Every source behind India Unpacked: the Constitution, central Acts, the Lok Sabha and Rajya Sabha Secretariats, PRS Legislative Research, dated coalition announcements, and the Central Vista building register.">
-  <p class="kicker">Sources</p>
   <h1>Sources</h1>
   <h2>Law</h2>
   <ul>{Object.values(graph.sources).map((s) => <li><a href={s.url}>{s.label}</a></li>)}</ul>

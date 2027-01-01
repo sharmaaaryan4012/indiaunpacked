@@ -106,7 +106,7 @@ export function makeMaterials(): Mats {
   const g = (color: number, map: THREE.Texture, rough = 1, tile = 1) => { const t = map.clone(); t.repeat.set(tile, tile); t.needsUpdate = true; return m({ color, map: t, roughness: rough }); };
   // Ground layers share one surface, so each is drawn in order with a small depth bias instead of being stacked in height.
   const ground: Record<string, THREE.MeshStandardMaterial> = {
-    earth: g(0x6c7a44, noise, 1, 1 / 46), park: g(0x728c49, noise, 1, 1 / 38), wood: g(0x4b6431, noise, 1, 1 / 30), lawn: g(0x84a352, noise, 1, 1 / 34),
+    earth: g(0x5f7044, noise, 1, 1 / 46), park: g(0x728c49, noise, 1, 1 / 38), wood: g(0x4b6431, noise, 1, 1 / 30), lawn: g(0x84a352, noise, 1, 1 / 34),
     paved: g(0xb5a58e, paving, 0.9, 1 / 12), walk: g(0xbd8f78, paving, 0.8, 1 / 7), gravel: g(0xb98a62, noise, 1, 1 / 18),
     minor: g(0x6e6a65, noise, 1, 1 / 14), road: g(0x55534f, noise, 0.95, 1 / 16), line: m({ color: 0xe9e2d2, roughness: 0.9 }), kerb: g(0xd3c3a6, plain, 0.9, 1 / 8),
   };

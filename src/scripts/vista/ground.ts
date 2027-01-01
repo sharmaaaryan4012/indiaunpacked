@@ -157,8 +157,9 @@ function plantTrees(site: Site, phone: boolean): Trees {
   }
   // Beyond the mapped area the city runs on as plain tree cover into the haze.
   {
-    const [X0, Z0, X1, Z1] = site.bounds, n = phone ? 3000 : 9000, far = new THREE.InstancedMesh(geos[2], mat, n); let k = 0;
-    while (k < n) { const x = X0 - 1900 + rnd() * (X1 - X0 + 3600), z = Z0 - 2000 + rnd() * (Z1 - Z0 + 3800), out = Math.max(X0 - x, x - X1, Z0 - z, z - Z1); if (out < 10 || rnd() < Math.sqrt(out / 2000)) continue; const s = 1 + rnd() * 0.8 + out / 1800; m.compose(pos.set(x, groundY(x, z) - 1, z), q.setFromAxisAngle(Y, rnd() * 6), scl.set(s * 1.15, s, s * 1.15)); far.setMatrixAt(k, m); col.setHSL(0.215 + rnd() * 0.08, 0.3, 0.14 + rnd() * 0.08); far.setColorAt(k++, col); }
+    const [X0, Z0, X1, Z1] = site.bounds, n = phone ? 5000 : 15000, far = new THREE.InstancedMesh(geos[2], mat, n); let k = 0;
+    let cx = 0, cz = 0; // in groves, the way the Ridge and the bungalow gardens read from the air
+    while (k < n) { if (rnd() < 0.12) { cx = X0 - 1900 + rnd() * (X1 - X0 + 3600); cz = Z0 - 2000 + rnd() * (Z1 - Z0 + 3800); } const x = cx + (rnd() + rnd() - 1) * 130, z = cz + (rnd() + rnd() - 1) * 130, out = Math.max(X0 - x, x - X1, Z0 - z, z - Z1); if (out < 10 || rnd() < Math.sqrt(out / 2000)) continue; const s = 1 + rnd() * 0.8 + out / 1800; m.compose(pos.set(x, groundY(x, z) - 1, z), q.setFromAxisAngle(Y, rnd() * 6), scl.set(s * 1.15, s, s * 1.15)); far.setMatrixAt(k, m); col.setHSL(0.215 + rnd() * 0.08, 0.3, 0.14 + rnd() * 0.08); far.setColorAt(k++, col); }
     far.computeBoundingSphere(); group.add(far);
   }
   const near = phone ? 330 : 620, mid = phone ? 900 : 1900;

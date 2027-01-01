@@ -8,7 +8,6 @@ const ld = {
 };
 ---
 <Base title="Glossary" description="Plain-English meanings of the terms on India Unpacked: collegium, LoP, NDA, INDIA bloc, delimitation, special majority and more, each with the Article behind it." jsonLd={ld}>
-  <p class="kicker">Glossary</p>
   <h1>Every term, in one line</h1>
   <p class="lede">The words that run Indian politics, with the Article or law behind each. Tap a letter to jump.</p>
   <nav class="az" aria-label="Terms">{terms.map((t) => <a href={`#${t.id}`}>{t.term}</a>)}</nav>
@@ -23,7 +22,7 @@ const ld = {
 </Base>
 <style>
   .az { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 28px; }
-  .az a { font-size: 0.85rem; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 999px; text-decoration: none; color: var(--ink-2); min-height: 36px; }
+  .az a { font-size: 0.85rem; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); text-decoration: none; color: var(--ink-2); min-height: 36px; }
   .az a:hover { border-color: var(--navy); color: var(--ink); }
   .terms { margin: 0; }
   .term { padding: 18px 0; border-top: 1px solid var(--line); scroll-margin-top: 80px; }

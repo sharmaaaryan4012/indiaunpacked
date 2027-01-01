@@ -5,7 +5,6 @@ import { committeeHref } from '../../lib/explore';
 const fmt = (d?: string | null) => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 ---
 <Base title="Parliamentary committees and selection panels" description={`All ${committees.length} parliamentary committees and statutory selection panels, with members by party and how many come from the governing side. Rosters from the Lok Sabha and Rajya Sabha Secretariats.`}>
-  <p class="kicker">Committees</p>
   <h1>Committees and selection panels</h1>
   <p class="lede">Each row shows the party split of the committee's members and how many sit with the governing NDA. Open one to watch its members rise from their seats.</p>
   <p class="asof">Rosters fetched {fmt(committeesFetchedOn)} from the Lok Sabha and Rajya Sabha Secretariats. Statutory panels are built from the Act that creates them.</p>
