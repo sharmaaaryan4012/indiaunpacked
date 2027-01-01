@@ -1,0 +1,242 @@
+{
+ "pmo-2026": {
+  "label": "PM to inaugurate Seva Teerth and Kartavya Bhavan-1 and 2 (Prime Minister's Office, 12 February 2026)",
+  "url": "https://www.pmindia.gov.in/en/news_updates/pm-to-inaugurate-seva-teerth-and-kartavya-bhavan-1-2-on-13th-february/",
+  "kind": "official"
+ },
+ "pib-kb12": {
+  "label": "Seva Teerth and Kartavya Bhavan-1 and 2 (Press Information Bureau, February 2026)",
+  "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2226845",
+  "kind": "official"
+ },
+ "pib-kb3": {
+  "label": "Kartavya Bhavan-3 inauguration (Press Information Bureau, August 2025)",
+  "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2152193",
+  "kind": "official"
+ },
+ "pib-note": {
+  "label": "Kartavya Bhavan backgrounder (Press Information Bureau, August 2025)",
+  "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/aug/doc202585600501.pdf",
+  "kind": "official"
+ },
+ "plan": {
+  "label": "The Central Vista plan (Ministry of Housing and Urban Affairs)",
+  "url": "https://centralvista.gov.in/know-central-vista-plan.php",
+  "kind": "official"
+ },
+ "pib-museum": {
+  "label": "Yuge Yugeen Bharat National Museum, Cabinet approval (Press Information Bureau, November 2026)",
+  "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2336426",
+  "kind": "official"
+ },
+ "dea": {
+  "label": "Department of Economic Affairs, contact page",
+  "url": "https://dea.gov.in/contact-us",
+  "kind": "official"
+ },
+ "doe": {
+  "label": "Department of Expenditure, contact page",
+  "url": "https://doe.gov.in/contact-us",
+  "kind": "official"
+ },
+ "dor": {
+  "label": "Department of Revenue, contact page",
+  "url": "https://dor.gov.in/contact-us",
+  "kind": "official"
+ },
+ "mohfw": {
+  "label": "Ministry of Health and Family Welfare, contact page",
+  "url": "https://www.mohfw.gov.in/?q=en/contact-us",
+  "kind": "official"
+ },
+ "tribal": {
+  "label": "Ministry of Tribal Affairs, contact page",
+  "url": "https://tribal.nic.in/contact",
+  "kind": "official"
+ },
+ "ddp": {
+  "label": "Department of Defence Production, contact page",
+  "url": "https://ddpmod.gov.in/en/contact-us",
+  "kind": "official"
+ },
+ "chem": {
+  "label": "Department of Chemicals and Petrochemicals, contact page",
+  "url": "https://chemicals.gov.in/contact-us",
+  "kind": "official"
+ },
+ "psa": {
+  "label": "Office of the Principal Scientific Adviser, contact page",
+  "url": "https://www.psa.gov.in/contact-us",
+  "kind": "official"
+ },
+ "aob": {
+  "label": "Government of India (Allocation of Business) Rules, 1961 (Cabinet Secretariat)",
+  "url": "https://cabsec.gov.in/allocationofbusinessrules/completeaobrules/",
+  "kind": "official"
+ },
+ "mandarins": {
+  "label": "Kartavya Bhavan-2 floor plan, January 2026 (Indian Mandarins)",
+  "url": "https://www.indianmandarins.com/news/central-vista-nine-ministries-departments-allocated-offices-in-kartavya-bhawan-02/31933",
+  "kind": "press"
+ },
+ "masterminds": {
+  "label": "Who moves to Kartavya Bhavan-2 (Indian Masterminds, January 2026)",
+  "url": "https://indianmasterminds.com/news/ministries-shift-kartavya-bhawan-02-central-vista-reallocation-defence-law-175686/",
+  "kind": "press"
+ },
+ "wiki-kb": {
+  "label": "Kartavya Bhavan (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Kartavya_Bhavan",
+  "kind": "reference"
+ },
+ "wiki-vp": {
+  "label": "Vice President's Enclave (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Vice_President%27s_Enclave",
+  "kind": "reference"
+ },
+ "wiki-rb": {
+  "label": "Rashtrapati Bhavan (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Rashtrapati_Bhavan",
+  "kind": "reference"
+ },
+ "wiki-oldp": {
+  "label": "Old Parliament House, New Delhi (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Old_Parliament_House,_New_Delhi",
+  "kind": "reference"
+ },
+ "wiki-newp": {
+  "label": "Parliament House, New Delhi (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Parliament_House,_New_Delhi",
+  "kind": "reference"
+ },
+ "wiki-ig": {
+  "label": "India Gate (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/India_Gate",
+  "kind": "reference"
+ },
+ "wiki-nwm": {
+  "label": "National War Memorial (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/National_War_Memorial_(India)",
+  "kind": "reference"
+ },
+ "wiki-sc": {
+  "label": "Supreme Court of India (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Supreme_Court_of_India",
+  "kind": "reference"
+ },
+ "wiki-sec": {
+  "label": "Secretariat Building, New Delhi (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Secretariat_Building,_New_Delhi",
+  "kind": "reference"
+ },
+ "wiki-nm": {
+  "label": "National Museum, New Delhi (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/National_Museum,_New_Delhi",
+  "kind": "reference"
+ },
+ "wiki-na": {
+  "label": "National Archives of India (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/National_Archives_of_India",
+  "kind": "reference"
+ },
+ "wiki-hh": {
+  "label": "Hyderabad House (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Hyderabad_House",
+  "kind": "reference"
+ },
+ "wiki-jh": {
+  "label": "Jaipur House (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Jaipur_House",
+  "kind": "reference"
+ },
+ "wiki-vb": {
+  "label": "Vigyan Bhavan (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Vigyan_Bhavan",
+  "kind": "reference"
+ },
+ "wiki-stadium": {
+  "label": "Dhyan Chand National Stadium (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Dhyan_Chand_National_Stadium",
+  "kind": "reference"
+ },
+ "wiki-lib": {
+  "label": "Parliament Library Building (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Parliament_Library_Building",
+  "kind": "reference"
+ },
+ "sc-judges": {
+  "label": "Supreme Court strength raised from 33 to 37 judges (News On AIR, 2026)",
+  "url": "https://www.newsonair.gov.in/president-approves-increase-in-sanctioned-strength-of-judges-in-supreme-court-from-33-to-37/",
+  "kind": "official"
+ },
+ "vanijya": {
+  "label": "Vanijya Bhawan inauguration (Prime Minister's Office, June 2022)",
+  "url": "https://www.pmindia.gov.in/en/news_updates/pm-to-inaugurate-vanijya-bhawan-and-launch-niryat-portal-on-23rd-june/",
+  "kind": "official"
+ },
+ "print-2026": {
+  "label": "Central Secretariat timetable, March 2026 (ThePrint)",
+  "url": "https://theprint.in/india/common-central-secretariat-construction-to-be-finished-by-apr-2028-govt/2892433/",
+  "kind": "press"
+ },
+ "outlook-45": {
+  "label": "Kartavya Bhavan-4 and 5 contract, September 2026 (Outlook India)",
+  "url": "https://www.outlookindia.com/national/shastri-bhawan-krishi-bhawan-to-make-way-for-kartavya-bhawan-4-and-5",
+  "kind": "press"
+ },
+ "tv-45": {
+  "label": "Krishi and Shastri Bhawan to be vacated, September 2026 (India TV)",
+  "url": "https://www.indiatvnews.com/news/india/delhi-s-iconic-shastri-krishi-bhawans-to-make-way-for-new-kartavya-bhawan-blocks-by-september-end-2026-09-23-1055014",
+  "kind": "press"
+ },
+ "patriot": {
+  "label": "Udyog Bhawan demolition, 2026 (The Patriot)",
+  "url": "https://thepatriot.in/delhi-ncr/udyog-bhawan-being-demolished-under-central-vista-redevelopment-plan-officials-86380",
+  "kind": "press"
+ },
+ "tender-10": {
+  "label": "Kartavya Bhavan-10 housekeeping tender, September 2026 (CPWD, via TenderShark)",
+  "url": "https://www.tendershark.com/details/delhi-tender/central-public-works-department/89c0654d-537f-412a-923e-ddf00c7a8f99",
+  "kind": "tender"
+ },
+ "federal-ee": {
+  "label": "Executive Enclave tender details (The Federal)",
+  "url": "https://thefederal.com/states/north/delhi/central-vista-bids-sought-for-executive-enclave-includes-new-pm-office-india-house",
+  "kind": "press"
+ },
+ "biltrax": {
+  "label": "Executive Enclave project details (Biltrax)",
+  "url": "https://www.biltraxmedia.com/development-of-central-vista-executive-enclave-in-new-delhi/",
+  "kind": "press"
+ },
+ "osm": {
+  "label": "Map data: OpenStreetMap contributors, Open Database Licence",
+  "url": "https://www.openstreetmap.org/copyright",
+  "kind": "map"
+ },
+ "print-st": {
+  "label": "Seva Teerth design: Chalukyan temples and Buddhist stupas (ThePrint)",
+  "url": "https://theprint.in/india/seva-teerth-inspired-by-chalukyan-temples-in-karnataka-buddhist-stupas/2854412/",
+  "kind": "press"
+ },
+ "wiki-raisina": {
+  "label": "Raisina Hill (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Raisina_Hill",
+  "kind": "reference"
+ },
+ "wiki-jc": {
+  "label": "Jaipur Column (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Jaipur_Column",
+  "kind": "reference"
+ },
+ "wiki-rail": {
+  "label": "Rail Bhawan (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Rail_Bhavan",
+  "kind": "reference"
+ },
+ "wiki-path": {
+  "label": "Kartavya Path (Wikipedia)",
+  "url": "https://en.wikipedia.org/wiki/Kartavya_Path",
+  "kind": "reference"
+ }
+}

@@ -4,7 +4,7 @@ import {
   nodes, edges, cite, nodeById, committees, committeeSplit, governingShare, seatById, coalitions,
   lokSabha, rajyaSabha, coalitionCounts, type Citation, type Committee,
 } from './data';
-import vista from '../../data/curated/vista.json';
+import { ministries, ministrySlug, placesOf } from './vista';
 import basisFile from '../../data/curated/committee-basis.json';
 
 export type Kind = 'post' | 'house' | 'panel' | 'committee' | 'ministry' | 'people';
@@ -128,12 +128,7 @@ function committeeOrigin(c: Committee): { pickedBy: Group[]; law: Citation[] } {
   return { law, pickedBy: [{ verb: 'Members nominated by', links: [lsRun ? speaker : chairman] }] };
 }
 
-// Ministries examined by each committee, from the ministry map in the 3D scene.
-type Min = { name: string; committee: string; building: string; buildingId: string };
-const ministries: Min[] = (vista.landmarks as any[]).flatMap((l) =>
-  (l.ministries ?? []).map(([name, committee]: [string, string]) => ({ name, committee, building: l.title, buildingId: l.id })),
-);
-export const ministrySlug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+export { ministrySlug };
 
 export const committeeHref = (id: string) => {
   const c = committees.find((x) => x.id === id);
@@ -147,7 +142,7 @@ function committeeEntries(): Entry[] {
     const { gov, total } = governingShare(c);
     const top = split[0];
     const origin = committeeOrigin(c);
-    const mins = ministries.filter((m, i, a) => m.committee === c.id && a.findIndex((x) => x.name === m.name) === i);
+    const mins = ministries.filter((m, i, a) => m.committee === c.id && a.indexOf(m) === i);
     const b = (basisFile.committees as Record<string, { does: string; basis: Citation[] }>)[c.id];
     return {
       href: committeeHref(c.id), kind: 'committee', eyebrow: c.group.replace(/s$/, '').replace(/committees on Bills$/, 'committee on a Bill'),
@@ -170,30 +165,28 @@ function committeeEntries(): Entry[] {
 }
 
 function ministryEntries(): Entry[] {
-  const seen = new Set<string>();
-  const where = (name: string) => {
-    const b = [...new Set(ministries.filter((x) => x.name === name).map((x) => x.building))];
-    return b.length > 1 ? `${b.join(' or ')}` : b[0];
-  };
-  return ministries.filter((m) => !seen.has(m.name) && seen.add(m.name)).map((m) => {
+  return ministries.map((m) => {
     const c = committees.find((x) => x.id === m.committee)!;
     const { gov, total } = governingShare(c);
+    const at = placesOf(m);
+    const depts = m.departments ?? [];
     return {
-      href: `/ministries/${ministrySlug(m.name)}/`, kind: 'ministry', eyebrow: 'Ministry', title: `Ministry of ${m.name}`,
-      lede: `Run by a Union minister. Its budget and Bills go to the ${c.name} committee, whose members are drawn below by party.`,
+      href: `/ministries/${ministrySlug(m.name)}/`, kind: 'ministry' as const, eyebrow: 'Ministry', title: m.full,
+      lede: `Run by a Union minister. ${depts.length > 1 ? `It has ${depts.length} departments: ${depts.slice(0, -1).join('; ')}; and ${depts.at(-1)}. ` : ''}Its budget and Bills go to the ${c.name} committee, whose members are drawn below by party.`,
       facts: [
         { value: `${gov} of ${total}`, label: 'committee members from the governing NDA' },
-        { value: where(m.name), label: where(m.name).includes(' or ') ? 'where it sits (announced for the pair)' : 'where it sits' },
+        { value: at.names.join(at.group ? ' or ' : ' and '), label: at.group ? 'where it sits (announced for the pair)' : at.press ? 'where it sits, per press reports (officially, Kartavya Bhavan-1 or 2)' : 'where it sits' },
       ],
       arc: membersArc(c),
       pickedBy: [
         { verb: 'Examined by', hint: 'The committee that scrutinises this ministry', links: [{ href: committeeHref(c.id), title: c.name, sub: `${c.members.length} MPs` }] },
         { verb: 'Minister appointed on the advice of', links: [{ href: officeHref('pm'), title: 'Prime Minister' }] },
+        { verb: 'Works from', hint: at.group ? 'Announced for the two buildings together' : undefined, links: at.ids.map((id, i) => ({ href: `/#${id}`, title: at.names[i], sub: 'See the building in 3D' })) },
       ],
       decides: [],
       removedBy: [],
       law: [cite('constitution:Art. 75(1)'), ...committeeOrigin(c).law],
-      search: `${m.name} ministry ${c.name}`,
+      search: `${m.name} ministry ${depts.join(' ')} ${at.names.join(' ')} ${c.name}`,
     };
   });
 }

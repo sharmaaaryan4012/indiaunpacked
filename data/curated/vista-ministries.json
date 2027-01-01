@@ -1,0 +1,484 @@
+{
+ "asOf": "2027-01-01",
+ "basis": {
+  "building": "Confirmed here",
+  "group": "Confirmed for Kartavya Bhavan-1 and 2 together",
+  "announced": "Announced, not yet in use",
+  "unverified": "Press report, not officially confirmed"
+ },
+ "departmentsSource": "aob",
+ "ministries": [
+  {
+   "name": "Finance",
+   "full": "Ministry of Finance",
+   "committee": "ls-12",
+   "departments": [
+    "Economic Affairs",
+    "Expenditure",
+    "Revenue",
+    "Financial Services",
+    "Investment and Public Asset Management",
+    "Public Enterprises"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-1",
+     "basis": "building",
+     "departments": [
+      [
+       "Economic Affairs",
+       "5th floor",
+       "building"
+      ],
+      [
+       "Expenditure",
+       "6th floor",
+       "building"
+      ],
+      [
+       "Revenue",
+       "4th floor",
+       "building"
+      ]
+     ],
+     "sources": [
+      "pmo-2026",
+      "dea",
+      "doe",
+      "dor"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Defence",
+   "full": "Ministry of Defence",
+   "committee": "ls-7",
+   "departments": [
+    "Defence",
+    "Defence Production",
+    "Defence Research and Development",
+    "Military Affairs",
+    "Ex-Servicemen Welfare"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "building",
+     "reported": "5th and 6th floors",
+     "departments": [
+      [
+       "Defence Production",
+       "5th floor",
+       "building"
+      ]
+     ],
+     "sources": [
+      "pmo-2026",
+      "ddp",
+      "mandarins"
+     ]
+    },
+    {
+     "building": "kartavya-bhavan-6",
+     "basis": "announced",
+     "sources": [
+      "plan"
+     ]
+    },
+    {
+     "building": "kartavya-bhavan-7",
+     "basis": "announced",
+     "sources": [
+      "plan"
+     ]
+    },
+    {
+     "building": "kartavya-bhavan-8",
+     "basis": "announced",
+     "sources": [
+      "plan"
+     ]
+    }
+   ],
+   "note": "The Defence Enclave is to take the ministry, DRDO and the service headquarters."
+  },
+  {
+   "name": "Health and Family Welfare",
+   "full": "Ministry of Health and Family Welfare",
+   "committee": "rs-14",
+   "departments": [
+    "Health and Family Welfare",
+    "Health Research"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-1",
+     "basis": "building",
+     "floors": "1st floor",
+     "sources": [
+      "pmo-2026",
+      "mohfw"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Corporate Affairs",
+   "full": "Ministry of Corporate Affairs",
+   "committee": "ls-12",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-1",
+     "basis": "group",
+     "sources": [
+      "pmo-2026"
+     ]
+    },
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "group",
+     "sources": [
+      "pmo-2026"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Education",
+   "full": "Ministry of Education",
+   "committee": "rs-16",
+   "departments": [
+    "School Education and Literacy",
+    "Higher Education"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "group",
+     "reported": "Ground to 2nd floor",
+     "sources": [
+      "pmo-2026",
+      "mandarins",
+      "masterminds"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Culture",
+   "full": "Ministry of Culture",
+   "committee": "rs-20",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "group",
+     "reported": "2nd floor",
+     "sources": [
+      "pmo-2026",
+      "mandarins",
+      "masterminds"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Law and Justice",
+   "full": "Ministry of Law and Justice",
+   "committee": "rs-18",
+   "departments": [
+    "Legal Affairs",
+    "Legislative Department",
+    "Justice"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "group",
+     "reported": "3rd and 4th floors",
+     "sources": [
+      "pmo-2026",
+      "mandarins",
+      "masterminds"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Information and Broadcasting",
+   "full": "Ministry of Information and Broadcasting",
+   "committee": "ls-18",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "group",
+     "reported": "2nd and 3rd floors",
+     "sources": [
+      "pmo-2026",
+      "mandarins",
+      "masterminds"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Agriculture and Farmers Welfare",
+   "full": "Ministry of Agriculture and Farmers Welfare",
+   "committee": "ls-5",
+   "departments": [
+    "Agriculture and Farmers Welfare",
+    "Agricultural Research and Education"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "group",
+     "reported": "3rd floor",
+     "sources": [
+      "pmo-2026",
+      "mandarins",
+      "masterminds"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Chemicals and Fertilizers",
+   "full": "Ministry of Chemicals and Fertilizers",
+   "committee": "ls-45",
+   "departments": [
+    "Chemicals and Petrochemicals",
+    "Fertilizers",
+    "Pharmaceuticals"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "building",
+     "reported": "2nd and 3rd floors",
+     "departments": [
+      [
+       "Chemicals and Petrochemicals",
+       "2nd floor",
+       "building"
+      ]
+     ],
+     "sources": [
+      "pmo-2026",
+      "chem",
+      "mandarins"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tribal Affairs",
+   "full": "Ministry of Tribal Affairs",
+   "committee": "ls-47",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-1",
+     "basis": "building",
+     "sources": [
+      "pmo-2026",
+      "tribal"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Home Affairs",
+   "full": "Ministry of Home Affairs",
+   "committee": "rs-15",
+   "departments": [
+    "Internal Security",
+    "States",
+    "Home",
+    "Jammu, Kashmir and Ladakh Affairs",
+    "Border Management",
+    "Official Language"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-3",
+     "basis": "building",
+     "reported": "4th to 6th floors",
+     "sources": [
+      "pib-kb3",
+      "wiki-kb"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "External Affairs",
+   "full": "Ministry of External Affairs",
+   "committee": "ls-11",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-3",
+     "basis": "building",
+     "reported": "3rd floor",
+     "sources": [
+      "pib-kb3",
+      "wiki-kb"
+     ]
+    },
+    {
+     "building": "jawaharlal-nehru-bhawan",
+     "basis": "building",
+     "sources": [
+      "plan"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Rural Development",
+   "full": "Ministry of Rural Development",
+   "committee": "ls-32",
+   "departments": [
+    "Rural Development",
+    "Land Resources"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-3",
+     "basis": "building",
+     "reported": "2nd floor",
+     "sources": [
+      "pib-kb3",
+      "wiki-kb"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Micro, Small and Medium Enterprises",
+   "full": "Ministry of Micro, Small and Medium Enterprises",
+   "committee": "rs-17",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-3",
+     "basis": "building",
+     "reported": "2nd floor",
+     "sources": [
+      "pib-kb3",
+      "wiki-kb"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Personnel and Training",
+   "full": "Department of Personnel and Training",
+   "committee": "rs-18",
+   "departments": [
+    "Personnel and Training"
+   ],
+   "placements": [
+    {
+     "building": "kartavya-bhavan-3",
+     "basis": "building",
+     "reported": "Upper ground and 1st floor",
+     "sources": [
+      "pib-kb3",
+      "wiki-kb"
+     ]
+    }
+   ],
+   "note": "Part of the Ministry of Personnel, Public Grievances and Pensions."
+  },
+  {
+   "name": "Petroleum and Natural Gas",
+   "full": "Ministry of Petroleum and Natural Gas",
+   "committee": "ls-23",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-3",
+     "basis": "building",
+     "reported": "Ground and 1st floor",
+     "sources": [
+      "pib-kb3",
+      "wiki-kb"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Commerce and Industry",
+   "full": "Ministry of Commerce and Industry",
+   "committee": "rs-13",
+   "departments": [
+    "Commerce",
+    "Promotion of Industry and Internal Trade"
+   ],
+   "placements": [
+    {
+     "building": "vanijya-bhawan",
+     "basis": "building",
+     "sources": [
+      "vanijya"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Railways",
+   "full": "Ministry of Railways",
+   "committee": "ls-28",
+   "placements": [
+    {
+     "building": "rail-bhavan",
+     "basis": "building",
+     "sources": [
+      "wiki-rail"
+     ]
+    }
+   ]
+  }
+ ],
+ "offices": [
+  {
+   "name": "Principal Scientific Adviser to the Government",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-3",
+     "basis": "building",
+     "floors": "3rd floor",
+     "sources": [
+      "pib-kb3",
+      "psa"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Central Bureau of Investigation (offices)",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "unverified",
+     "reported": "Ground and 1st floor",
+     "sources": [
+      "mandarins",
+      "masterminds"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CPWD facilitation centre",
+   "placements": [
+    {
+     "building": "kartavya-bhavan-2",
+     "basis": "unverified",
+     "reported": "1st floor",
+     "sources": [
+      "mandarins"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,8 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { graph, partiesFile, delimitation, statesFile, houseMeta, committeesFetchedOn } from '../lib/data';
+import { panels, groups, statuses, basisText, dimBasis, confidenceText, sources, vistaAsOf } from '../lib/vista';
+const asOf = new Date(`${vistaAsOf}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const kinds = [...new Set(Object.values(sources).map((s) => s.kind))];
+const size = (p: (typeof panels)[number]) => !p.dims ? '' : [`${p.dims.height} m high (${dimBasis[p.dims.heightBasis].toLowerCase()})`, p.dims.floors ? `${p.dims.floors} floors (${dimBasis[p.dims.floorsBasis!].toLowerCase()})` : ''].filter(Boolean).join(', ');
 ---
-<Base title="Sources" description="Every source behind India Unpacked: the Constitution, central Acts, the Lok Sabha and Rajya Sabha Secretariats, PRS Legislative Research, and dated coalition announcements.">
+<Base title="Sources" description="Every source behind India Unpacked: the Constitution, central Acts, the Lok Sabha and Rajya Sabha Secretariats, PRS Legislative Research, dated coalition announcements, and the Central Vista building register.">
   <p class="kicker">Sources</p>
   <h1>Sources</h1>
   <h2>Law</h2>
@@ -24,6 +28,20 @@ import { graph, partiesFile, delimitation, statesFile, houseMeta, committeesFetc
   </ul>
   <h2>Delimitation</h2>
   <ul>{delimitation.sources.map((s) => <li><a href={s.url}>{s.label}</a></li>)}</ul>
+  <h2 id="central-vista">Central Vista buildings</h2>
+  <p>The 3D view shows the area as it stood, and as officially announced, on {asOf}. Footprints, streets, canals and trees come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> under the Open Database Licence. Buildings missing from the map were traced from satellite images and the published plan. Heights marked as estimates come from floor counts and photographs.</p>
+  {Object.entries(groups).map(([g, name]) => <details class="reg"><summary>{name} <span class="muted">({panels.filter((p) => p.group === g).length})</span></summary>
+    <ul>{panels.filter((p) => p.group === g).map((p) => <li>
+      <a href={`/#${p.id}`}>{p.title}</a>. {statuses[p.status]}{p.statusNote ? `: ${p.statusNote}` : ''}. {size(p) && `${size(p)}. `}Record: {confidenceText[p.confidence].toLowerCase()}.
+      {(p.ministries.length > 0 || p.offices.length > 0) && <ul>{[...p.ministries, ...p.offices].map((m) => <li>{m.name}: {basisText[m.basis]}{m.floors ? `, ${m.floors}` : ''}</li>)}</ul>}
+    </li>)}</ul></details>)}
+  <h3>Where the building facts come from</h3>
+  {kinds.map((k) => <details class="reg"><summary>{k[0].toUpperCase() + k.slice(1)} <span class="muted">({Object.values(sources).filter((s) => s.kind === k).length})</span></summary><ul>{Object.values(sources).filter((s) => s.kind === k).map((s) => <li><a href={s.url}>{s.label}</a></li>)}</ul></details>)}
   <h2>Reuse</h2>
-  <p>The structural data (offices, links and citations) is compiled from public law. Seat data belongs to the Secretariats that publish it.</p>
+  <p>The structural data (offices, links and citations) is compiled from public law. Seat data belongs to the Secretariats that publish it. Central Vista plans derived from OpenStreetMap stay under the Open Database Licence.</p>
 </Base>
+
+<style>
+  #central-vista { scroll-margin-top: 84px; }
+  .reg { border-top: 1px solid var(--line); max-width: 78ch; } .reg summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 600; } .reg li { padding: 4px 0; overflow-wrap: anywhere; } .reg li ul { color: var(--ink-2); font-size: 0.92rem; }
+</style>

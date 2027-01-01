@@ -86,7 +86,7 @@ graph TD
     subgraph Site["Astro static site"]
         Explore["lib/explore.ts<br/>one entry per office, committee, ministry"]
         Pages["163 static pages<br/>cards, seat maps, graph, states"]
-        Vista["scripts/vista.ts<br/>Three.js Central Vista"]
+        Vista["scripts/vista.ts, scripts/vista/<br/>Three.js Central Vista"]
         Disc["sitemap.xml, robots.txt,<br/>llms.txt, llms-full.txt, JSON-LD"]
     end
 
@@ -137,11 +137,15 @@ indiaunpacked/
 │   │   ├── parties.json         # Party colours and dated coalition membership
 │   │   ├── delimitation.json    # The November 2026 Bills and the proposed Commission
 │   │   ├── glossary.json        # Terms with the Article behind each
-│   │   └── vista.json           # Central Vista landmarks and their ministries
-│   └── generated/               # Name-free seats and committee rosters from Digital Sansad
+│   │   ├── vista-buildings.json # Central Vista building register: status, size, design, confidence
+│   │   ├── vista-ministries.json # Ministry to building, with how firmly each is known
+│   │   ├── vista-sources.json   # Source register for both
+│   │   └── vista-plots.json     # Which map outlines and traced plots make up each building
+│   └── generated/               # Name-free seats and rosters, and the Central Vista site plan in metres
 ├── scripts/
 │   ├── fetch-sansad.mjs         # Refresh seats and rosters
 │   ├── validate-data.mjs        # Runs before every build
+│   ├── build-vista-site.mjs     # OpenStreetMap extract and plots to data/generated/vista-site.json
 │   └── make-images.mjs          # Favicons and the Open Graph image
 ├── src/
 │   ├── components/              # Card, Arc, Trail, Hemicycle, Chambers, AppointmentGraph, Term
@@ -149,10 +153,13 @@ indiaunpacked/
 │   ├── lib/
 │   │   ├── data.ts              # Loads and joins the data
 │   │   ├── explore.ts           # Builds one card entry per office, committee and ministry
+│   │   ├── vista.ts             # Joins buildings, ministries and sources for the 3D view and pages
 │   │   ├── seo.ts               # Descriptions, breadcrumbs, author identity
 │   │   └── llms.ts              # Shared text for llms.txt and llms-full.txt
 │   ├── pages/                   # Routes, plus sitemap, robots, llms and search index
-│   ├── scripts/vista.ts         # The Three.js Central Vista
+│   ├── scripts/vista.ts         # Central Vista: light, camera, labels, picking, overview map
+│   ├── scripts/vista/           # Materials and geometry kit, building models, ground and trees
+│   ├── scripts/vista-panel.ts   # The panel for one building and its ministry chain
 │   └── styles/global.css        # Design tokens and base styles
 ├── public/                      # Icons and the Open Graph image
 └── docs/images/                 # README screenshots

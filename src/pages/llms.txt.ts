@@ -7,7 +7,7 @@ export const GET: APIRoute = ({ site }) => {
   const body = `${header(u)}
 
 ## Explore
-- [Central Vista in 3D](${u('/')}): spin Raisina Hill and tap Rashtrapati Bhavan, Parliament, the Supreme Court, Seva Teerth or a Kartavya Bhavan to start
+- [Central Vista in 3D](${u('/')}): 37 buildings on their real footprints, from Rashtrapati Bhavan to India Gate, including Seva Teerth and all ten Kartavya Bhavans. Each opens to its ministries, departments, committees and sources, with a switch between the full plan and what stands today
 - [The chain](${u('/chain/')}): animated graph of who elects, selects, appoints and can remove each top office
 - [Parliament, seat by seat](${u('/parliament/')}): both Houses by party; pick a committee and its members rise out of the chamber
 - [Committees](${u('/committees/')}): every committee and selection panel with its party split and the rule that created it

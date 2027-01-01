@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import Hemicycle from '../components/Hemicycle.astro';
 import Term from '../components/Term.astro';
 import { SITE, lokSabha, coalitionCounts, houseMeta, committees } from '../lib/data';
-import vista from '../../data/curated/vista.json';
+import { panels, groups, statuses, basisText, dimBasis, confidenceText, vistaAsOf } from '../lib/vista';
+import site from '../../data/generated/vista-site.json?url';
 
 const ls = coalitionCounts(lokSabha);
 const n = (c: string) => ls.find((x) => x.coalition === c)?.count ?? 0;
@@ -12,6 +13,8 @@ const ld = {
   description: SITE.description, creator: { '@type': 'Person', name: SITE.author, url: SITE.portfolio },
   isAccessibleForFree: true, inLanguage: 'en-IN', spatialCoverage: 'India', dateModified: houseMeta.ls.fetchedOn,
 };
+const asOf = new Date(`${vistaAsOf}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const text = { groups, statuses, basis: basisText, dimBasis, confidence: confidenceText };
 ---
 <Base title={SITE.name} description={SITE.description} jsonLd={ld} full>
   <section class="hero" aria-label="Central Vista, New Delhi, in 3D">
@@ -27,16 +30,36 @@ const ld = {
     <div class="scene">
     <div class="stage">
     <canvas id="vista" aria-hidden="true"></canvas>
+    <div class="scrim" aria-hidden="true"></div>
     <div class="vista-labels" id="vista-labels"></div>
-    <p class="hero-hint mono"><span class="desk">Drag to orbit · scroll to zoom · tap a building</span><span class="touch">Swipe to turn · pinch to zoom · tap a building</span></p>
+    <div class="skeleton" id="vista-skeleton" role="status"><span class="sr-only">Loading the 3D view</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b id="vista-bar"></b></div>
+    <p class="hero-hint mono" data-vista-avoid><span class="desk">Drag to orbit · scroll to zoom · right-drag to move · click a building</span><span class="touch">Swipe to turn · pinch to zoom · tap a building</span></p>
     <noscript><p class="nojs">The 3D view needs JavaScript. Every landmark is also listed below.</p></noscript>
-    <button type="button" class="full-view" id="vista-home" data-vista-avoid hidden>Full view</button>
+    <div class="zoom" data-vista-avoid><button type="button" id="vista-in" aria-label="Zoom in">+</button><button type="button" id="vista-out" aria-label="Zoom out">−</button></div>
+    <p class="credit">As of {asOf} · Map data <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
+    </div>
+    <div class="tools" id="vista-tools" data-vista-avoid>
+      <div class="seg" role="group" aria-label="Which buildings to show">
+        <button type="button" data-mode="plan" aria-pressed="true">Full plan</button><button type="button" data-mode="today" aria-pressed="false">Standing today</button>
+      </div>
+      <label class="goto"><span class="sr-only">Go to a building</span>
+        <select id="vista-goto"><option value="">Go to a building</option>
+          {Object.entries(groups).map(([g, name]) => <optgroup label={name}>{panels.filter((p) => p.group === g).map((p) => <option value={p.id}>{p.title}</option>)}</optgroup>)}
+        </select>
+      </label>
+      <button type="button" class="full-view" id="vista-home" hidden>Full view</button>
+    </div>
+    <div class="overview" data-vista-avoid>
+      <div class="map"><canvas id="vista-map" role="img" aria-label="Plan of the Central Vista showing the building you are looking at"></canvas><span class="north mono" aria-hidden="true"><svg viewBox="0 0 12 16" width="10" height="14"><path d="M6 0 11 14 6 11 1 14Z" fill="currentColor" /></svg>N</span></div>
+      <div class="legend" id="vista-legend" role="group" aria-label="Show one kind of building">
+        {Object.entries(groups).map(([g, name]) => <button type="button" data-group={g} aria-pressed="false"><i></i>{name}</button>)}
+      </div>
     </div>
     <nav class="chips-row" id="vista-chips" aria-label="Buildings in the 3D view">
-      {vista.landmarks.map((l) => <button type="button" data-pick={l.id} aria-pressed="false">{l.title}</button>)}
+      {panels.map((l) => <button type="button" data-pick={l.id} data-group={l.group} data-phase={l.phase ?? 'both'} aria-pressed="false">{l.title}</button>)}
     </nav>
     <aside class="vista-card" id="vista-card" data-vista-avoid hidden aria-live="polite">
-      <button type="button" class="close" id="vista-close" aria-label="Back to the full view">Close</button>
+      <div class="card-bar"><button type="button" id="vista-prev">Previous</button><button type="button" id="vista-next">Next</button><button type="button" class="close" id="vista-close" aria-label="Back to the full view">Close</button></div>
       <div id="vista-card-body"></div>
     </aside>
     </div>
@@ -129,11 +152,11 @@ const ld = {
       <li><a href="/delimitation/"><span class="mono">Delimitation</span> Who would redraw your constituency</a></li>
     </ol>
     <h3 class="sr-only">Landmarks in the 3D view</h3>
-    <ul class="sr-only">{vista.landmarks.map((l) => <li>{l.title}: {l.body}</li>)}</ul>
+    <ul class="sr-only">{panels.map((l) => <li>{l.title}: {l.body}</li>)}</ul>
   </section>
   </div>
 
-  <script type="application/json" id="vista-data" set:html={JSON.stringify(vista.landmarks)} />
+  <script type="application/json" id="vista-data" data-site={site} set:html={JSON.stringify({ panels, text }).replace(/</g, '\\u003c')} />
 </Base>
 
 <style>
@@ -148,23 +171,66 @@ const ld = {
   @media (min-width: 1200px) { .hero-copy .lede { max-width: 340px; } }
   .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; pointer-events: auto; }
   .hero-cta .btn { text-decoration: none; display: inline-flex; align-items: center; }
-  .hero-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); margin: 0; font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
-  .vista-card { position: absolute; right: var(--gutter); bottom: 48px; width: min(380px, calc(100% - 2 * var(--gutter))); background: rgba(20, 26, 33, 0.96); border: 1px solid var(--line-strong); border-radius: 10px; padding: 18px 20px; z-index: 4; }
-  .vista-card .close { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: var(--muted); font: 500 0.8rem var(--font-mono); padding: 10px; cursor: pointer; min-height: 44px; }
+  .scrim { position: absolute; inset: 0; pointer-events: none; display: none; background: linear-gradient(90deg, rgba(13, 17, 22, 0.86), rgba(13, 17, 22, 0.55) 24%, rgba(13, 17, 22, 0) 46%); transition: opacity 400ms ease; }
+  @media (min-width: 1200px) { .scrim { display: block; } }
+  .hero-hint { max-width: none; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); margin: 0; font-size: 0.72rem; color: var(--ink); white-space: nowrap; background: rgba(13, 17, 22, 0.72); padding: 5px 12px; border-radius: 6px; pointer-events: none; }
+  .credit { position: absolute; right: 0; bottom: 0; margin: 0; max-width: none; padding: 3px 10px; font-size: 0.68rem; color: var(--ink-2); background: rgba(13, 17, 22, 0.72); }
+  .credit a { color: inherit; }
+  .zoom { position: absolute; right: var(--gutter); top: 84px; display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: rgba(13, 17, 22, 0.9); }
+  .zoom button { width: 44px; height: 44px; background: none; border: 0; color: var(--ink); font: 500 1.3rem var(--font-sans); cursor: pointer; }
+  .zoom button + button { border-top: 1px solid var(--line-strong); }
+  .tools { position: absolute; right: var(--gutter); top: 20px; z-index: 3; display: flex; gap: 10px; align-items: center; }
+  .seg { display: flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: rgba(13, 17, 22, 0.9); }
+  .seg button { min-height: 44px; padding: 0 16px; background: none; border: 0; color: var(--ink-2); font: 600 0.88rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--sandstone); color: #1a120a; }
+  .goto select { min-height: 44px; max-width: 210px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: rgba(13, 17, 22, 0.94); color: var(--ink); font: 600 0.88rem var(--font-sans); cursor: pointer; }
+  .overview { position: absolute; left: var(--gutter); bottom: 20px; z-index: 3; width: 330px; padding: 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: rgba(13, 17, 22, 0.92); }
+  .map { position: relative; }
+  .map canvas { display: block; width: 100%; aspect-ratio: 3760 / 1380; }
+  .north { position: absolute; right: 2px; top: 0; display: flex; align-items: center; gap: 3px; font-size: 0.68rem; color: var(--ink-2); }
+  .north svg { transform: rotate(3.1deg); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 6px; }
+  .legend button { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink-2); font: 500 0.76rem var(--font-sans); cursor: pointer; }
+  .legend button:hover { color: var(--ink); }
+  .legend button[aria-pressed="true"] { border-color: var(--line-strong); color: var(--ink); background: var(--paper-3); }
+  .vista-card { position: absolute; right: var(--gutter); top: 76px; bottom: 30px; width: min(410px, calc(100% - 2 * var(--gutter))); background: #12181f; border: 1px solid var(--line-strong); border-radius: 8px; z-index: 4; display: flex; flex-direction: column; overflow: hidden; }
+  .vista-card[hidden] { display: none; }
+  .card-bar { display: flex; flex: none; border-bottom: 1px solid var(--line); }
+  .card-bar button { min-height: 44px; padding: 0 16px; background: none; border: 0; border-right: 1px solid var(--line); color: var(--ink-2); font: 500 0.8rem var(--font-mono); cursor: pointer; }
+  .card-bar button:hover { color: var(--ink); }
+  .card-bar .close { margin-left: auto; border-right: 0; border-left: 1px solid var(--line); }
+  #vista-card-body { overflow: auto; overscroll-behavior: contain; padding: 16px 20px 20px; }
   .hero-hint .touch { display: none; }
-  @media (max-width: 700px) { .hero-hint { white-space: normal; width: calc(100% - 2 * var(--gutter)); text-align: center; } }
   @media (hover: none), (max-width: 700px) { .hero-hint .desk { display: none; } .hero-hint .touch { display: inline; } }
-  .full-view { position: absolute; left: var(--gutter); top: 12px; z-index: 3; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(13, 17, 22, 0.88); color: var(--ink); font: 600 0.9rem var(--font-sans); cursor: pointer; }
+  .full-view { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); background: rgba(13, 17, 22, 0.9); color: var(--ink); font: 600 0.88rem var(--font-sans); cursor: pointer; white-space: nowrap; }
   .full-view:hover { border-color: var(--ink-2); }
   .full-view[hidden] { display: none; }
-  @media (min-width: 1200px) { .full-view { top: 20px; } }
+  .skeleton { position: absolute; inset: 0; background: #1a2027; overflow: hidden; transition: opacity 500ms ease; }
+  .skeleton.done { opacity: 0; pointer-events: none; }
+  .skeleton i { position: absolute; background: #2a323b; border-radius: 3px; animation: pulse 1.6s ease-in-out infinite; }
+  .skeleton i:nth-of-type(1) { left: 0; right: 0; top: 60%; height: 3%; } .skeleton i:nth-of-type(2) { left: 52%; top: 36%; width: 9%; height: 15%; } .skeleton i:nth-of-type(3) { left: 64%; top: 36%; width: 9%; height: 15%; } .skeleton i:nth-of-type(4) { left: 76%; top: 36%; width: 9%; height: 15%; }
+  .skeleton i:nth-of-type(5) { left: 52%; top: 72%; width: 9%; height: 15%; } .skeleton i:nth-of-type(6) { left: 64%; top: 72%; width: 9%; height: 15%; } .skeleton i:nth-of-type(7) { left: 40%; top: 32%; width: 8%; height: 20%; }
+  .skeleton b { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--sandstone); transform: scaleX(0); transform-origin: left; transition: transform 200ms linear; }
+  @keyframes pulse { 50% { opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } }
   .chips-row { display: none; }
   @media (max-width: 1199px) {
     .chips-row { display: flex; gap: 8px; overflow-x: auto; padding: 12px var(--gutter) 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
     .chips-row::-webkit-scrollbar { display: none; }
-    .chips-row button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink); font: 600 0.9rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+    .chips-row button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--paper-2); color: var(--ink); font: 600 0.9rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+    .chips-row button[hidden] { display: none; }
     .chips-row button:active, .chips-row button[aria-pressed="true"] { border-color: var(--red-sandstone); }
     .chips-row button[aria-pressed="true"] { background: rgba(28, 22, 16, 0.95); color: var(--ink); }
+    .scene { display: flex; flex-direction: column; }
+    .tools { order: 1; position: relative; right: auto; top: auto; padding: 12px var(--gutter) 0; }
+    .chips-row { order: 2; } .vista-card { order: 3; }
+    .overview { order: 4; position: relative; left: auto; bottom: auto; width: auto; max-width: 620px; margin: 12px var(--gutter) 20px; }
+    /* With a building open, the plan shrinks into the corner of the scene to show where you are. */
+    .hero.focused .overview { position: absolute; left: var(--gutter); top: 12px; width: 190px; margin: 0; padding: 6px; }
+    .hero.focused .legend { display: none; }
+    .legend button { min-height: 44px; padding: 0 12px; font-size: 0.84rem; }
+    .zoom { top: 12px; }
+    .hero-hint { bottom: 30px; }
   }
   .nojs { position: absolute; bottom: 60px; left: var(--gutter); }
   @media (max-width: 1199px) {
@@ -172,16 +238,19 @@ const ld = {
     .hero-copy { position: relative; left: auto; top: auto; padding: 28px var(--gutter) 8px; max-width: 720px; }
     .scene { position: relative; }
     .stage { position: relative; height: 64svh; min-height: 380px; }
-    /* The chip row sits right under the scene (12px + 44px + 4px), so the card lifts clear of it. */
-    .vista-card { bottom: 108px; max-height: calc(64svh - 72px); }
+    .vista-card { position: relative; inset: auto; width: auto; margin: 12px var(--gutter) 20px; }
+    #vista-card-body { overflow: visible; }
     .hero.focused .hero-copy { opacity: 1; }
   }
   @media (max-width: 700px) {
     .hero-copy h1 { font-size: 2.3rem; }
     .hero-copy .lede { font-size: 1rem; }
-    /* On a phone the card sits under the scene, so the building stays in view. */
-    .stage { height: 54svh; min-height: 340px; }
-    .vista-card { position: relative; inset: auto; width: auto; max-height: none; margin: 12px var(--gutter) 4px; }
+    .stage { height: 58svh; min-height: 340px; }
+    .hero-hint { bottom: 26px; }
+    .tools { flex-wrap: wrap; }
+    .seg { flex: 1 0 100%; } .seg button { flex: 1; }
+    .goto { display: none; } .full-view { flex: 1; }
+    .hero.focused .seg { flex: 2 0 0; } .seg button { padding: 0 8px; }
   }
 
   .story { margin-top: 40px; }
@@ -220,78 +289,106 @@ const ld = {
 </style>
 
 <style is:global>
-  .vista-card h2 { margin: 0 0 8px; font-size: 1.6rem; }
-  .vista-card p { font-size: 0.98rem; }
-  .vista-card .links { display: flex; flex-direction: column; gap: 6px; }
-  .vista-card .ministries { list-style: none; padding: 0; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .vista-card .ministries a { display: inline-block; font-size: 0.82rem; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 999px; text-decoration: none; color: var(--ink); }
-  .vista-card .ministries a:hover { border-color: var(--red-sandstone); }
-  .vista-card { max-height: calc(100% - 64px); overflow: auto; }
-  .vista-card .links a { font-size: 0.95rem; padding: 4px 0; }
+  .vista-card h2 { margin: 0 0 6px; font-size: 1.55rem; } .vista-card h2:focus { outline: none; }
+  .vista-card h3 { margin: 18px 0 6px; font-size: 0.95rem; letter-spacing: 0; color: var(--sandstone); }
+  .vista-card p { font-size: 0.95rem; margin-bottom: 0.7em; }
+  .vista-card .official { color: var(--ink-2); font-size: 0.86rem; }
+  .vista-card .state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 600; font-size: 0.88rem; }
+  .vista-card .state span { flex-basis: 100%; color: var(--ink-2); font-weight: 400; }
+  .vista-card .state i, .legend i, .vista-label .t i { flex: none; width: 9px; height: 9px; border-radius: 2px; background: var(--muted); }
+  [data-group="heritage"] i { background: #d9b48a !important; } [data-group="redeveloped"] i { background: #f08a4b !important; } [data-group="building"] i { background: #5cc8b8 !important; } [data-group="announced"] i { background: none !important; border: 1.5px dashed #eee7db; }
+  .vista-card .basis { display: inline-block; font: 500 0.68rem/1.4 var(--font-mono); color: var(--ink-2); border: 1px solid var(--line-strong); border-radius: 4px; padding: 1px 6px; }
+  .vista-card .b-building { color: var(--navy-2); } .vista-card .b-unverified { border-style: dashed; }
+  .vista-card details { border-top: 1px solid var(--line); } .vista-card .mins { border-bottom: 1px solid var(--line); }
+  .vista-card summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 600; font-size: 0.95rem; list-style: none; }
+  .vista-card summary::-webkit-details-marker { display: none; }
+  .vista-card summary span:first-child::before { content: '+'; display: inline-block; width: 1.1em; color: var(--red-sandstone); font-family: var(--font-mono); } .vista-card details[open] > summary span:first-child::before { content: '−'; }
+  .vista-card .srcs { margin-top: 18px; } .vista-card .srcs ul { padding-left: 18px; margin: 0 0 8px; font-size: 0.86rem; } .vista-card .srcs li { padding: 3px 0; overflow-wrap: anywhere; }
+  .vista-card .chain { list-style: none; margin: 2px 0 12px; padding: 0 0 0 5px; }
+  .vista-card .chain > li { position: relative; padding: 0 0 12px 20px; font-size: 0.92rem; }
+  .vista-card .chain > li::before { content: ''; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; border-radius: 2px; background: var(--sandstone); }
+  .vista-card .chain > li:not(:last-child)::after { content: ''; position: absolute; left: 3.5px; top: 15px; bottom: -7px; width: 1px; background: var(--line-strong); }
+  .vista-card .chain > li > span { display: block; color: var(--ink-2); font-size: 0.84rem; }
+  .vista-card .depts, .vista-card .plain { margin: 2px 0 0; padding-left: 16px; font-size: 0.88rem; } .vista-card .depts li, .vista-card .plain li { padding: 2px 0; } .vista-card .plain li > span:not(.basis) { display: block; color: var(--ink-2); font-size: 0.84rem; }
+  .vista-card dl { margin: 0; border-top: 1px solid var(--line); } .vista-card dl div { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 0.89rem; } .vista-card dt { color: var(--ink-2); } .vista-card dd { margin: 0; }
+  .vista-card .links { display: flex; flex-direction: column; margin-top: 12px; } .vista-card .links a { font-size: 0.95rem; padding: 10px 0; }
+  .hero.focused .scrim { opacity: 0; }
+  @media (min-width: 1200px) { .hero.focused .zoom { right: calc(var(--gutter) + 422px); } .hero.focused .credit { right: auto; left: calc(var(--gutter) + 340px); bottom: 20px; } }
   .hero-copy { transition: opacity 400ms ease; }
   .hero.focused .hero-copy { opacity: 0; }
   .hero.focused .hero-copy .hero-cta { pointer-events: none; }
   .hero-hint { transition: opacity 300ms ease; }
   .hero.focused .hero-hint { opacity: 0; }
-  .vista-label { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 1px; background: rgba(13, 17, 22, 0.88); color: var(--ink); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 5px 10px 6px; font: 600 0.76rem var(--font-sans); white-space: nowrap; cursor: pointer; transition: border-color 150ms, background 150ms; }
+  .vista-label .t { display: flex; align-items: center; gap: 6px; }
+  .vista-label { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 1px; background: rgba(13, 17, 22, 0.88); color: var(--ink); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 5px 9px; font: 600 0.76rem var(--font-sans); white-space: nowrap; cursor: pointer; transition: border-color 150ms, background 150ms; }
   .vista-label::after { content: ''; position: absolute; left: 50%; bottom: calc(-1 * var(--stem, 5px)); width: 1px; height: var(--stem, 5px); background: rgba(255, 255, 255, 0.25); }
-  .vista-label .k { font: 500 0.58rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--red-sandstone); max-height: 0; overflow: hidden; opacity: 0; transition: max-height 160ms ease, opacity 160ms ease; }
-  .vista-label:hover .k, .vista-label.on .k, .vista-label.hot .k { max-height: 1.2em; opacity: 1; }
+  .vista-label .k { display: none; font: 500 0.58rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--red-sandstone); }
+  .vista-label.on .k, .vista-label.hot .k { display: block; }
   .vista-label:hover, .vista-label.on, .vista-label.hot { border-color: var(--red-sandstone); background: rgba(28, 22, 16, 0.95); }
   @media (max-width: 700px) { .vista-label { padding: 4px 8px; font-size: 0.68rem; } }
-  .vista-label .n { display: none; }
-  .vista-label.num { min-width: 26px; padding: 4px 7px; }
-  .vista-label.num .k, .vista-label.num .t { display: none; }
-  .vista-label.num .n { display: inline; font: 600 0.8rem var(--font-mono); }
   .vista-label.hot, .vista-label.on { z-index: 2; }
-  .vista-label.planned.num { border-style: dashed; border-color: rgba(233, 207, 166, 0.45); background: rgba(13, 17, 22, 0.6); }
-  .vista-label.planned.num .n { font-weight: 500; color: var(--ink-2); }
-  .vista-group { position: absolute; left: 0; top: 0; pointer-events: none; font: 500 0.62rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; padding: 2px 6px; }
 </style>
 
 <script>
-  import { mountVista } from '../scripts/vista';
-  type L = { id: string; title: string; kicker: string; body: string; links: { label: string; href: string }[]; ministries?: [string, string][] };
-  const landmarks = JSON.parse(document.getElementById('vista-data')!.textContent!) as L[];
-  const card = document.getElementById('vista-card')!;
-  const body = document.getElementById('vista-card-body')!;
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  import { mountVista, type Mode, type Vista } from '../scripts/vista';
+  import { panelHtml, type PanelText } from '../scripts/vista-panel';
+  import type { Panel } from '../lib/vista';
+  const data = document.getElementById('vista-data')!, { panels, text } = JSON.parse(data.textContent!) as { panels: Panel[]; text: PanelText };
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const card = $('vista-card'), body = $('vista-card-body'), hero = document.querySelector('.hero')!, row = $('vista-chips'), skeleton = $('vista-skeleton'), goto = $<HTMLSelectElement>('vista-goto');
+  let mode: Mode = 'plan', current: string | null = null;
+  const inMode = (p: Panel) => !p.phase || p.phase === 'both' || p.phase === mode;
 
-  const canvas = document.getElementById('vista') as HTMLCanvasElement;
+  function show(id: string | null) {
+    const p = panels.find((x) => x.id === id); current = p?.id ?? null;
+    hero.classList.toggle('focused', !!p); $('vista-home').hidden = !p; goto.value = current ?? '';
+    // Opening a building that belongs to the other view switches the view with it.
+    if (p && !inMode(p)) markMode(p.phase as Mode);
+    for (const b of row.querySelectorAll<HTMLButtonElement>('[data-pick]')) {
+      const on = b.dataset.pick === id; b.setAttribute('aria-pressed', String(on));
+      if (on && row.scrollWidth > row.clientWidth) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+    }
+    history.replaceState(null, '', p ? `#${p.id}` : location.pathname + location.search);
+    card.hidden = !p; if (p) { body.innerHTML = panelHtml(p, text); body.scrollTop = 0; }
+  }
+  function markMode(m: Mode) {
+    mode = m; for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
+    for (const b of row.querySelectorAll<HTMLButtonElement>('[data-pick]')) b.hidden = b.dataset.phase !== 'both' && b.dataset.phase !== m;
+  }
+  markMode('plan');
+
   const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-  if (gl) {
-    const v = mountVista({
-      canvas, labels: document.getElementById('vista-labels')!, landmarks,
-      onSelect(id) {
-        const l = landmarks.find((x) => x.id === id);
-        document.querySelector('.hero')!.classList.toggle('focused', !!l);
-        document.getElementById('vista-home')!.hidden = !l;
-        const row = document.getElementById('vista-chips')!;
-        for (const b of row.querySelectorAll<HTMLButtonElement>('[data-pick]')) {
-          const on = b.dataset.pick === id;
-          b.setAttribute('aria-pressed', String(on));
-          if (on && row.scrollWidth > row.clientWidth) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
-        }
-        if (!l) { card.hidden = true; return; }
-        const min = l.ministries?.length ? `<ul class="ministries">${l.ministries.map(([m, c]) => `<li><a href="/ministries/${m.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}/">${esc(m)}</a></li>`).join('')}</ul><p class="small muted">Pick a ministry to see the committee that examines it, then keep going.</p>` : '';
-        body.innerHTML = `<p class="kicker">${esc(l.kicker)}</p><h2>${esc(l.title)}</h2><p>${esc(l.body)}</p>${min}<div class="links">${l.links.map((k) => `<a href="${k.href}">${esc(k.label)}</a>`).join('')}</div>`;
-        card.hidden = false;
-      },
+  const failed = (msg: string) => { skeleton.hidden = true; skeleton.style.display = 'none'; document.querySelector('.hero-hint')!.textContent = msg; };
+  const wire = (v: Vista) => {
+    const close = () => v.reset();
+    $('vista-close').addEventListener('click', close); $('vista-home').addEventListener('click', close);
+    $('vista-in').addEventListener('click', () => v.zoom(0.62)); $('vista-out').addEventListener('click', () => v.zoom(1.6));
+    const step = (by: number) => { const l = panels.filter(inMode), i = l.findIndex((p) => p.id === current); v.select(l[(i + by + l.length) % l.length].id); };
+    $('vista-prev').addEventListener('click', () => step(-1)); $('vista-next').addEventListener('click', () => step(1));
+    goto.addEventListener('change', () => v.select(goto.value || null));
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) b.addEventListener('click', () => { markMode(b.dataset.mode as Mode); v.setMode(mode); });
+    for (const b of document.querySelectorAll<HTMLButtonElement>('#vista-legend button')) b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true'; for (const x of document.querySelectorAll('#vista-legend button')) x.setAttribute('aria-pressed', String(on && x === b)); v.setGroup(on ? b.dataset.group! : null);
     });
-    document.getElementById('vista-close')!.addEventListener('click', () => v.reset());
-    document.getElementById('vista-home')!.addEventListener('click', () => v.reset());
-    // On phones and tablets the buildings are also a row of large chips right under the scene.
-    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-pick]')) b.addEventListener('click', () => {
+    // On phones and tablets the buildings are also a row of large chips under the scene.
+    for (const b of row.querySelectorAll<HTMLButtonElement>('[data-pick]')) b.addEventListener('click', () => {
       if (b.getAttribute('aria-pressed') === 'true') { v.reset(); return; }
       v.select(b.dataset.pick!);
       // Bring the scene back into view only if most of it has scrolled away.
       const r = document.querySelector('.stage')!.getBoundingClientRect();
-      if (r.top < -r.height / 3 || r.bottom > innerHeight + r.height / 3) document.querySelector('.stage')!.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (r.top < -r.height / 3 || r.bottom > innerHeight + r.height / 3) document.querySelector('.stage')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) v.reset(); });
-  } else {
-    document.querySelector('.hero-hint')!.textContent = 'Your browser cannot show the 3D view. Every landmark is listed below.';
-  }
+    const open = () => { const id = location.hash.slice(1); if (panels.some((p) => p.id === id) && id !== current) v.select(id); };
+    addEventListener('hashchange', open); open();
+  };
+  if (gl) {
+    mountVista({
+      canvas: $<HTMLCanvasElement>('vista'), labels: $('vista-labels'), map: $<HTMLCanvasElement>('vista-map'), site: data.dataset.site!, onSelect: show,
+      landmarks: panels.map((p) => ({ id: p.id, title: p.title, short: p.short ?? p.title, num: p.num, kicker: p.kicker, group: p.group, phase: p.phase ?? 'both', height: p.dims?.height ?? 0 })),
+      onProgress: (k) => { $('vista-bar').style.transform = `scaleX(${k})`; },
+    }).then((v) => { skeleton.classList.add('done'); wire(v); }).catch((e) => { console.error(e); failed('The 3D view could not load. Every building is listed below.'); });
+  } else failed('Your browser cannot show the 3D view. Every landmark is listed below.');
 
   // Story: reveal each step as it scrolls in, and tick numbers up.
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

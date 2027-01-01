@@ -1,0 +1,1490 @@
+{
+ "asOf": "2027-01-01",
+ "groups": {
+  "heritage": "Heritage",
+  "redeveloped": "New, in use",
+  "building": "Under construction",
+  "announced": "Announced",
+  "other": "Other institutions"
+ },
+ "statuses": {
+  "in-use": "In use",
+  "conversion": "Becoming a museum",
+  "under-construction": "Under construction",
+  "planned": "Announced",
+  "vacating": "Being vacated"
+ },
+ "basis": {
+  "published": "Published",
+  "mapped": "OpenStreetMap",
+  "estimate": "Estimate"
+ },
+ "confidence": {
+  "confirmed": "Location and use confirmed",
+  "partly": "Location confirmed, design estimated",
+  "indicative": "Announced; position estimated"
+ },
+ "buildings": [
+  {
+   "id": "rashtrapati-bhavan",
+   "title": "Rashtrapati Bhavan",
+   "official": "Rashtrapati Bhavan",
+   "group": "heritage",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "The President",
+   "body": "The President's house on Raisina Hill. Almost every top post in India is formally appointed from here, on the advice of the Council of Ministers (Art. 74). The signature happens here; the choice is usually made upstream.",
+   "purpose": "Official residence and office of the President",
+   "opened": "Built 1912 to 1929",
+   "architect": "Edwin Lutyens",
+   "history": "Built as the Viceroy's House and occupied by the Viceroy from 1931. It has been the President's residence since 1950.",
+   "design": "A dome drawn from the Great Stupa at Sanchi over an east portico of twelve columns in Lutyens' own Delhi Order, with a deep chhajja shading the walls and stone basins on the roof.",
+   "materials": [
+    "Buff and red sandstone",
+    "Copper-clad dome"
+   ],
+   "dims": {
+    "height": 55,
+    "heightBasis": "published",
+    "floors": 4,
+    "floorsBasis": "published",
+    "basements": 1,
+    "floorArea": "2,00,000 sq m",
+    "floorAreaBasis": "published"
+   },
+   "facts": [
+    [
+     "Rooms",
+     "340"
+    ],
+    [
+     "Estate",
+     "130 hectares"
+    ],
+    [
+     "Jaipur Column",
+     "About 44 m tall, in the forecourt"
+    ],
+    [
+     "Behind the house",
+     "Amrit Udyan, the Mughal-style garden"
+    ]
+   ],
+   "links": [
+    {
+     "label": "Trace the President",
+     "href": "/chain/#president"
+    },
+    {
+     "label": "Who the President appoints",
+     "href": "/offices/president/"
+    }
+   ],
+   "sources": [
+    "wiki-rb",
+    "wiki-jc",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "north-block",
+   "title": "North Block",
+   "official": "North Block",
+   "group": "heritage",
+   "status": "conversion",
+   "statusNote": "Being converted into the national museum",
+   "phase": "both",
+   "kicker": "The old Secretariat",
+   "body": "Home and Finance ran from here until the move to the Kartavya Bhavans. It is being turned into the first part of the Yuge Yugeen Bharat National Museum, with an opening gallery due in 2027.",
+   "purpose": "National museum, under conversion",
+   "opened": "Inaugurated 1931",
+   "architect": "Herbert Baker",
+   "history": "One of a mirrored pair on Raisina Hill. Ministries used it until early 2026. In November 2026 the Cabinet approved the museum across both blocks at ₹3,230 crore.",
+   "design": "Four levels around inner courtyards, a domed centre, colonnaded balconies at the wing ends, chhatris and a deep chhajja over a red sandstone base.",
+   "materials": [
+    "Buff and red sandstone"
+   ],
+   "dims": {
+    "height": 39,
+    "heightBasis": "estimate",
+    "floors": 4,
+    "floorsBasis": "published"
+   },
+   "facts": [
+    [
+     "Museum area, both blocks",
+     "1,78,509 sq m"
+    ],
+    [
+     "First gallery",
+     "Adornment, due later in 2027"
+    ]
+   ],
+   "links": [
+    {
+     "label": "Union Council of Ministers",
+     "href": "/offices/council-of-ministers/"
+    }
+   ],
+   "sources": [
+    "pib-museum",
+    "pmo-2026",
+    "wiki-sec",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "south-block",
+   "title": "South Block",
+   "official": "South Block",
+   "group": "heritage",
+   "status": "conversion",
+   "statusNote": "To be converted into the national museum",
+   "phase": "both",
+   "kicker": "The old Secretariat",
+   "body": "The Prime Minister's Office, Defence and External Affairs worked here for decades. The PMO left for Seva Teerth in February 2026, and the building is to join North Block as the national museum.",
+   "purpose": "National museum, planned conversion",
+   "opened": "Inaugurated 1931",
+   "architect": "Herbert Baker",
+   "history": "The southern half of Baker's Secretariat. It held the Prime Minister's Office from Independence until 13 February 2026.",
+   "design": "A mirror of North Block across Kartavya Path: domed centre, colonnaded wings, courtyards and a red sandstone plinth.",
+   "materials": [
+    "Buff and red sandstone"
+   ],
+   "dims": {
+    "height": 39,
+    "heightBasis": "estimate",
+    "floors": 4,
+    "floorsBasis": "published"
+   },
+   "facts": [
+    [
+     "Museum area, both blocks",
+     "1,78,509 sq m"
+    ]
+   ],
+   "links": [
+    {
+     "label": "The Prime Minister",
+     "href": "/offices/pm/"
+    }
+   ],
+   "sources": [
+    "pib-museum",
+    "pmo-2026",
+    "wiki-sec",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "samvidhan-sadan",
+   "title": "Samvidhan Sadan",
+   "official": "Samvidhan Sadan (old Parliament House)",
+   "group": "heritage",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Old Parliament",
+   "body": "The circular building where the Constituent Assembly debated the Constitution from 1946 to 1949 and Parliament sat until 2023. Every chain of appointment traces back to rules written in this room.",
+   "purpose": "Parliamentary functions and events",
+   "opened": "18 January 1927",
+   "architect": "Edwin Lutyens and Herbert Baker",
+   "history": "Opened as the Council House. Renamed Samvidhan Sadan on 19 September 2023, when Parliament moved next door.",
+   "design": "A ring of 144 sandstone columns around three semicircular chambers and a domed Central Hall, with three garden courts between them.",
+   "materials": [
+    "Buff sandstone",
+    "Red sandstone base"
+   ],
+   "dims": {
+    "height": 21,
+    "heightBasis": "mapped"
+   },
+   "facts": [
+    [
+     "Columns",
+     "144"
+    ],
+    [
+     "Foundation stone",
+     "12 February 1921"
+    ]
+   ],
+   "links": [
+    {
+     "label": "The rules, cited",
+     "href": "/sources/"
+    }
+   ],
+   "sources": [
+    "wiki-oldp",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "new-parliament",
+   "title": "Sansad Bhavan",
+   "official": "Parliament House (Sansad Bhavan)",
+   "group": "redeveloped",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Parliament",
+   "body": "The triangular Parliament building, in use since 2023. Lok Sabha: 543 seats. Rajya Sabha: 245. Whoever holds a Lok Sabha majority picks the Prime Minister, and the Prime Minister chairs most selection panels.",
+   "purpose": "Sittings of both Houses",
+   "opened": "28 May 2023",
+   "architect": "HCP Design, Planning and Management",
+   "history": "The first building of the Central Vista redevelopment to open, beside the old Parliament on Plot 118.",
+   "design": "A triangle with cut corners: the Lok Sabha on one side, the Rajya Sabha on another, the Constitution Hall under the National Emblem, and an open court with a banyan tree.",
+   "materials": [
+    "Sarmathura (Dholpur) sandstone",
+    "Lakha red granite",
+    "Bronze National Emblem"
+   ],
+   "dims": {
+    "height": 39.6,
+    "heightBasis": "published",
+    "floors": 4,
+    "floorsBasis": "published",
+    "floorArea": "64,500 sq m",
+    "floorAreaBasis": "published"
+   },
+   "facts": [
+    [
+     "Lok Sabha chamber",
+     "888 seats"
+    ],
+    [
+     "Rajya Sabha chamber",
+     "384 seats"
+    ],
+    [
+     "Main gates",
+     "Gyan, Shakti and Karma Dwar"
+    ]
+   ],
+   "links": [
+    {
+     "label": "See every seat",
+     "href": "/parliament/"
+    },
+    {
+     "label": "Committees rising from their seats",
+     "href": "/committees/"
+    }
+   ],
+   "sources": [
+    "wiki-newp",
+    "plan",
+    "pib-note",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "parliament-library",
+   "title": "Parliament Library",
+   "official": "Parliament Library Building (Sansadiya Gyanpeeth)",
+   "group": "other",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Parliament",
+   "body": "The library, research and media wing of Parliament, kept low and largely below ground so that it never competes with the old Parliament beside it.",
+   "purpose": "Library, research and committee rooms",
+   "opened": "2002",
+   "architect": "Raj Rewal Associates",
+   "design": "Linked pavilions around courtyards, roofed by shallow concrete and glass domes.",
+   "materials": [
+    "Red and buff sandstone",
+    "Concrete, steel and glass domes"
+   ],
+   "dims": {
+    "height": 10,
+    "heightBasis": "mapped"
+   },
+   "sources": [
+    "wiki-lib",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "seva-teerth",
+   "title": "Seva Teerth",
+   "official": "Seva Teerth (Executive Enclave, Part 1)",
+   "group": "redeveloped",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Prime Minister's Office",
+   "body": "Since 13 February 2026, home to the Prime Minister's Office, with the Cabinet Secretariat and the National Security Council Secretariat in the same complex. The office whose holder chairs the panels that choose the CEC, the CBI Director, the CVC, the CIC and more.",
+   "purpose": "Offices of the Prime Minister, the Cabinet Secretariat and the National Security Council Secretariat",
+   "opened": "13 February 2026",
+   "history": "Built on Plots 36 and 38, south-east of South Block. The Cabinet Secretariat moved in first, in September 2025.",
+   "design": "A long office bar with two courts behind a west wing of ceremonial halls and small stupa-like domes. Buff walls carry white jali screens over a red sandstone base; the detailing draws on Chalukyan temples and Buddhist stupas.",
+   "materials": [
+    "Buff and red sandstone",
+    "White jali screens",
+    "Metal-clad domes"
+   ],
+   "dims": {
+    "height": 16,
+    "heightBasis": "estimate",
+    "floors": 4,
+    "floorsBasis": "published",
+    "basements": 1
+   },
+   "occupants": [
+    [
+     "Seva Teerth-1",
+     "Prime Minister's Office",
+     "building",
+     [
+      "pmo-2026"
+     ]
+    ],
+    [
+     "Seva Teerth-2",
+     "Cabinet Secretariat",
+     "building",
+     [
+      "pmo-2026"
+     ]
+    ],
+    [
+     "Seva Teerth-3",
+     "National Security Council Secretariat and the National Security Adviser",
+     "building",
+     [
+      "pmo-2026"
+     ]
+    ],
+    [
+     "India House",
+     "Conference facility for high-level meetings",
+     "group",
+     [
+      "federal-ee"
+     ]
+    ]
+   ],
+   "facts": [
+    [
+     "Which eastern block is which",
+     "Seva Teerth-2 and 3 are not labelled on public plans"
+    ]
+   ],
+   "links": [
+    {
+     "label": "Trace the Prime Minister",
+     "href": "/chain/#pm"
+    },
+    {
+     "label": "CEC selection panel, live",
+     "href": "/parliament/?committee=stat-cec"
+    }
+   ],
+   "sources": [
+    "pmo-2026",
+    "pib-kb12",
+    "federal-ee",
+    "biltrax",
+    "print-st",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "pm-residence",
+   "title": "Prime Minister's residence",
+   "short": "PM's residence",
+   "official": "Prime Minister's residence (Executive Enclave, Part 2)",
+   "group": "building",
+   "status": "under-construction",
+   "statusNote": "Under construction; no opening date announced",
+   "phase": "both",
+   "kicker": "Executive Enclave",
+   "body": "The new residence, behind South Block and a short walk from Seva Teerth. It was still being built in the latest imagery, so the Prime Minister lives at 7 Lok Kalyan Marg, 1.5 km to the south.",
+   "purpose": "Official residence of the Prime Minister",
+   "design": "Low sandstone blocks around gardens inside a walled plot north of Dara Shikoh Road. The finished elevations are not public.",
+   "materials": [
+    "Sandstone"
+   ],
+   "dims": {
+    "height": 12,
+    "heightBasis": "estimate"
+   },
+   "links": [
+    {
+     "label": "The Prime Minister",
+     "href": "/offices/pm/"
+    }
+   ],
+   "sources": [
+    "federal-ee",
+    "biltrax",
+    "wiki-raisina"
+   ],
+   "confidence": "partly"
+  },
+  {
+   "id": "vice-presidents-enclave",
+   "title": "Vice President's Enclave",
+   "short": "VP Enclave",
+   "official": "Uprashtrapati Bhavan, 108 Church Road",
+   "group": "redeveloped",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "The Vice-President",
+   "body": "Residence and office of the Vice-President, who also chairs the Rajya Sabha and nominates members to its committees.",
+   "purpose": "Residence, secretariat and guest house of the Vice-President",
+   "opened": "2024",
+   "history": "Replaced the house at 6 Maulana Azad Road. The Vice-President moved in between February and April 2024.",
+   "design": "Two-storey buff buildings around a lawn and a water court, behind red sandstone walls with jali and jharokha details.",
+   "materials": [
+    "Dholpur sandstone",
+    "Red Agra sandstone"
+   ],
+   "dims": {
+    "height": 10,
+    "heightBasis": "estimate",
+    "floors": 2,
+    "floorsBasis": "published",
+    "basements": 1,
+    "floorArea": "20,000 sq m",
+    "floorAreaBasis": "published"
+   },
+   "facts": [
+    [
+     "Site",
+     "15 acres, north-west of North Block"
+    ]
+   ],
+   "links": [
+    {
+     "label": "The Vice-President",
+     "href": "/offices/vice-president/"
+    }
+   ],
+   "sources": [
+    "wiki-vp",
+    "pib-note",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "kartavya-bhavan-1",
+   "title": "Kartavya Bhavan-1",
+   "short": "Kartavya Bhavan-1",
+   "num": "1",
+   "official": "Kartavya Bhavan-1 (Common Central Secretariat building 1)",
+   "group": "redeveloped",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Central Secretariat",
+   "body": "The easternmost of the three open secretariat buildings, at Man Singh Road. Finance and Health work here. Pick a ministry to follow who runs it and which committee examines it.",
+   "purpose": "Common offices for Union ministries",
+   "opened": "13 February 2026",
+   "architect": "HCP Design, Planning and Management",
+   "history": "Opened with Kartavya Bhavan-2 and Seva Teerth on the former IGNCA plot.",
+   "design": "Two storeys of red sandstone at the base, buff sandstone above with a deep grid of recessed windows, rounded glass corners wrapped by curved slabs, a thin overhanging red roof edge, and a glazed roof over a central garden court.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 34,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published",
+    "basements": 2
+   },
+   "facts": [
+    [
+     "Height limit",
+     "Under 42 m, the height of India Gate"
+    ],
+    [
+     "Rating",
+     "4-star GRIHA"
+    ]
+   ],
+   "sources": [
+    "pmo-2026",
+    "pib-kb12",
+    "wiki-kb",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "kartavya-bhavan-2",
+   "title": "Kartavya Bhavan-2",
+   "short": "Kartavya Bhavan-2",
+   "num": "2",
+   "official": "Kartavya Bhavan-2 (Common Central Secretariat building 2)",
+   "group": "redeveloped",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Central Secretariat",
+   "body": "The middle of the three. Defence works here, and press reports place Law, Education, Culture and others on its floors. Pick a ministry to follow who runs it and which committee examines it.",
+   "purpose": "Common offices for Union ministries",
+   "opened": "13 February 2026",
+   "architect": "HCP Design, Planning and Management",
+   "history": "Opened with Kartavya Bhavan-1 and Seva Teerth on the former IGNCA plot.",
+   "design": "Two storeys of red sandstone at the base, buff sandstone above with a deep grid of recessed windows, rounded glass corners wrapped by curved slabs, a thin overhanging red roof edge, and a glazed roof over a central garden court.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 34,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published",
+    "basements": 2
+   },
+   "facts": [
+    [
+     "Height limit",
+     "Under 42 m, the height of India Gate"
+    ],
+    [
+     "Rating",
+     "4-star GRIHA"
+    ]
+   ],
+   "sources": [
+    "pmo-2026",
+    "pib-kb12",
+    "mandarins",
+    "masterminds",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "kartavya-bhavan-3",
+   "title": "Kartavya Bhavan-3",
+   "short": "Kartavya Bhavan-3",
+   "num": "3",
+   "official": "Kartavya Bhavan-3 (Common Central Secretariat building 3)",
+   "group": "redeveloped",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Central Secretariat",
+   "body": "The first of the ten to open, at Janpath. Home Affairs, External Affairs and four more ministries and departments work here. Pick one to follow who runs it and which committee examines it.",
+   "purpose": "Common offices for Union ministries",
+   "opened": "6 August 2025",
+   "architect": "HCP Design, Planning and Management",
+   "history": "The first Common Central Secretariat building to open, on the former IGNCA plot.",
+   "design": "Two storeys of red sandstone at the base, buff sandstone above with a deep grid of recessed windows, rounded glass corners wrapped by curved slabs, a thin overhanging red roof edge, and a glazed roof over a central garden court.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 34,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published",
+    "basements": 2,
+    "floorArea": "About 1.5 lakh sq m",
+    "floorAreaBasis": "published"
+   },
+   "facts": [
+    [
+     "Height limit",
+     "Under 42 m, the height of India Gate"
+    ],
+    [
+     "Rating",
+     "4-star GRIHA"
+    ]
+   ],
+   "sources": [
+    "pib-kb3",
+    "pib-note",
+    "wiki-kb",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "kartavya-bhavan-4",
+   "title": "Kartavya Bhavan-4",
+   "short": "Kartavya Bhavan-4",
+   "num": "4",
+   "official": "Kartavya Bhavan-4 (Common Central Secretariat building 4)",
+   "group": "announced",
+   "status": "planned",
+   "statusNote": "Contract awarded September 2026",
+   "phase": "plan",
+   "kicker": "Central Secretariat",
+   "body": "Announced for the site of Krishi Bhawan and Shastri Bhawan, which ministries were told to vacate by 30 September 2026. The contract covers Kartavya Bhavan-4 and 5 together.",
+   "purpose": "For ministries from North and South Block and others outside the Central Vista",
+   "design": "Shown in the same design as Kartavya Bhavan-1 to 3.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 34,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published"
+   },
+   "facts": [
+    [
+     "Contract",
+     "September 2026, about ₹3,155 crore for both"
+    ],
+    [
+     "Build time",
+     "24 months"
+    ],
+    [
+     "Position on the plot",
+     "Estimated; shown on the western half"
+    ]
+   ],
+   "sources": [
+    "plan",
+    "outlook-45",
+    "tv-45"
+   ],
+   "confidence": "indicative"
+  },
+  {
+   "id": "kartavya-bhavan-5",
+   "title": "Kartavya Bhavan-5",
+   "short": "Kartavya Bhavan-5",
+   "num": "5",
+   "official": "Kartavya Bhavan-5 (Common Central Secretariat building 5)",
+   "group": "announced",
+   "status": "planned",
+   "statusNote": "Contract awarded September 2026",
+   "phase": "plan",
+   "kicker": "Central Secretariat",
+   "body": "Announced for the site of Krishi Bhawan and Shastri Bhawan, which ministries were told to vacate by 30 September 2026. The contract covers Kartavya Bhavan-4 and 5 together.",
+   "purpose": "For ministries from North and South Block and others outside the Central Vista",
+   "design": "Shown in the same design as Kartavya Bhavan-1 to 3.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 34,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published"
+   },
+   "facts": [
+    [
+     "Contract",
+     "September 2026, about ₹3,155 crore for both"
+    ],
+    [
+     "Build time",
+     "24 months"
+    ],
+    [
+     "Position on the plot",
+     "Estimated; shown on the eastern half"
+    ]
+   ],
+   "sources": [
+    "plan",
+    "outlook-45",
+    "tv-45"
+   ],
+   "confidence": "indicative"
+  },
+  {
+   "id": "kartavya-bhavan-6",
+   "title": "Kartavya Bhavan-6",
+   "short": "Kartavya Bhavan-6",
+   "num": "6",
+   "official": "Kartavya Bhavan-6 (Common Central Secretariat building 6)",
+   "group": "building",
+   "status": "under-construction",
+   "statusNote": "Under construction, due March 2027",
+   "phase": "both",
+   "kicker": "Defence Enclave",
+   "body": "Rising on the plot of the former Vice-President's house and the Vigyan Bhawan annexe. With Kartavya Bhavan-8 it will form a Defence Enclave for the Defence Ministry, DRDO and the service headquarters.",
+   "purpose": "Defence Enclave",
+   "design": "Shown in the same design as Kartavya Bhavan-1 to 3. The finished elevations are not public.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 34,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published"
+   },
+   "facts": [
+    [
+     "Target",
+     "March 2027"
+    ],
+    [
+     "Order on the plot",
+     "Not stated; shown west to east"
+    ],
+    [
+     "Outline",
+     "Estimated from site imagery of October 2025"
+    ]
+   ],
+   "sources": [
+    "plan",
+    "print-2026"
+   ],
+   "confidence": "partly"
+  },
+  {
+   "id": "kartavya-bhavan-7",
+   "title": "Kartavya Bhavan-7",
+   "short": "Kartavya Bhavan-7",
+   "num": "7",
+   "official": "Kartavya Bhavan-7 (Common Central Secretariat building 7)",
+   "group": "building",
+   "status": "under-construction",
+   "statusNote": "Under construction, due March 2027",
+   "phase": "both",
+   "kicker": "Defence Enclave",
+   "body": "Rising on the plot of the former Vice-President's house and the Vigyan Bhawan annexe. With Kartavya Bhavan-8 it will form a Defence Enclave for the Defence Ministry, DRDO and the service headquarters.",
+   "purpose": "Defence Enclave",
+   "design": "Shown in the same design as Kartavya Bhavan-1 to 3. The finished elevations are not public.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 34,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published"
+   },
+   "facts": [
+    [
+     "Target",
+     "March 2027"
+    ],
+    [
+     "Order on the plot",
+     "Not stated; shown west to east"
+    ],
+    [
+     "Outline",
+     "Estimated from site imagery of October 2025"
+    ]
+   ],
+   "sources": [
+    "plan",
+    "print-2026"
+   ],
+   "confidence": "partly"
+  },
+  {
+   "id": "kartavya-bhavan-8",
+   "title": "Kartavya Bhavan-8",
+   "num": "8",
+   "official": "Kartavya Bhavan-8 (Common Central Secretariat building 8)",
+   "group": "announced",
+   "status": "planned",
+   "statusNote": "Announced; no contract found",
+   "phase": "plan",
+   "kicker": "Defence Enclave",
+   "body": "The third building of the planned Defence Enclave. Its exact plot has not been published; it is shown next to Kartavya Bhavan-6 and 7, where Vigyan Bhawan stands today.",
+   "purpose": "Defence Enclave",
+   "design": "Shown in the same design as Kartavya Bhavan-1 to 3.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 34,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published"
+   },
+   "facts": [
+    [
+     "Target",
+     "April 2028, for all remaining buildings"
+    ],
+    [
+     "Position",
+     "Estimated"
+    ]
+   ],
+   "sources": [
+    "plan",
+    "print-2026"
+   ],
+   "confidence": "indicative"
+  },
+  {
+   "id": "kartavya-bhavan-9",
+   "title": "Kartavya Bhavan-9",
+   "num": "9",
+   "official": "Kartavya Bhavan-9 (Common Central Secretariat building 9)",
+   "group": "announced",
+   "status": "planned",
+   "statusNote": "Site being cleared",
+   "phase": "plan",
+   "kicker": "Central Secretariat",
+   "body": "Announced for the site of Udyog Bhawan and Nirman Bhawan, south of Kartavya Path. Demolition of both began in mid-2026.",
+   "purpose": "For ministries from North and South Block and others outside the Central Vista",
+   "design": "Shown in the same design as Kartavya Bhavan-1 to 3.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 34,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published"
+   },
+   "facts": [
+    [
+     "Target",
+     "April 2028, for all remaining buildings"
+    ],
+    [
+     "Position on the plot",
+     "Estimated"
+    ]
+   ],
+   "sources": [
+    "plan",
+    "print-2026",
+    "patriot"
+   ],
+   "confidence": "indicative"
+  },
+  {
+   "id": "kartavya-bhavan-10",
+   "title": "Kartavya Bhavan-10",
+   "num": "10",
+   "official": "Kartavya Bhavan-10 (Common Central Secretariat building 10)",
+   "group": "building",
+   "status": "under-construction",
+   "statusNote": "Nearing completion; no opening announced",
+   "phase": "both",
+   "kicker": "Central Secretariat",
+   "body": "A long, narrow building with a rounded end on the old Raksha Bhawan site at Man Singh Road. A housekeeping tender went out in September 2026; no opening or list of ministries has been published.",
+   "purpose": "Common offices for Union ministries",
+   "design": "Same sandstone language on a narrower plot. The outline follows the structure seen in October 2025; the elevations are estimated.",
+   "materials": [
+    "Red and buff sandstone",
+    "Lakha granite",
+    "Glass and steel atrium roof"
+   ],
+   "dims": {
+    "height": 30,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "published"
+   },
+   "facts": [
+    [
+     "Site",
+     "Plot 138, Man Singh Road"
+    ]
+   ],
+   "sources": [
+    "plan",
+    "tender-10"
+   ],
+   "confidence": "partly"
+  },
+  {
+   "id": "krishi-bhavan",
+   "title": "Krishi Bhawan",
+   "official": "Krishi Bhawan",
+   "group": "other",
+   "status": "vacating",
+   "statusNote": "Being vacated for Kartavya Bhavan-4 and 5",
+   "phase": "today",
+   "kicker": "Ministries",
+   "body": "Offices here were told to move out by 30 September 2026 to clear the site for Kartavya Bhavan-4 and 5.",
+   "purpose": "Government offices, being vacated",
+   "design": "Four parallel wings joined by a spine, in the plain post-Independence manner with chhajjas and a central pavilion.",
+   "materials": [
+    "Buff plaster and sandstone"
+   ],
+   "dims": {
+    "height": 18,
+    "heightBasis": "mapped",
+    "floors": 6,
+    "floorsBasis": "mapped"
+   },
+   "sources": [
+    "tv-45",
+    "outlook-45",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "shastri-bhavan",
+   "title": "Shastri Bhawan",
+   "official": "Shastri Bhawan",
+   "group": "other",
+   "status": "vacating",
+   "statusNote": "Being vacated for Kartavya Bhavan-4 and 5",
+   "phase": "today",
+   "kicker": "Ministries",
+   "body": "Offices here were told to move out by 30 September 2026 to clear the site for Kartavya Bhavan-4 and 5.",
+   "purpose": "Government offices, being vacated",
+   "design": "A long office range around one large court, with continuous sunshades on every floor.",
+   "materials": [
+    "Concrete and plaster"
+   ],
+   "dims": {
+    "height": 18,
+    "heightBasis": "mapped",
+    "floors": 6,
+    "floorsBasis": "mapped"
+   },
+   "sources": [
+    "tv-45",
+    "outlook-45",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "vigyan-bhavan",
+   "title": "Vigyan Bhawan",
+   "official": "Vigyan Bhawan",
+   "group": "other",
+   "status": "in-use",
+   "phase": "today",
+   "kicker": "Conference centre",
+   "body": "The government's main conference hall since the 1950s, used for summits, award ceremonies and conferences.",
+   "purpose": "Conference centre",
+   "opened": "1956",
+   "architect": "R. P. Gehlote, CPWD",
+   "design": "A plain sandstone hall behind a tall chaitya-arch entrance in green marble and glass.",
+   "materials": [
+    "Sandstone",
+    "Green marble"
+   ],
+   "dims": {
+    "height": 15,
+    "heightBasis": "mapped",
+    "floors": 3,
+    "floorsBasis": "mapped"
+   },
+   "facts": [
+    [
+     "Plenary hall",
+     "Over 1,200 seats"
+    ]
+   ],
+   "sources": [
+    "wiki-vb",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "rail-bhavan",
+   "title": "Rail Bhawan",
+   "official": "Rail Bhawan",
+   "group": "other",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Ministry of Railways",
+   "body": "Headquarters of Indian Railways and the Ministry of Railways, between Parliament and Rafi Marg.",
+   "purpose": "Ministry of Railways",
+   "opened": "1962",
+   "design": "A wedge-shaped block around a court, with red sandstone bands and continuous sunshades.",
+   "materials": [
+    "Red and buff sandstone"
+   ],
+   "dims": {
+    "height": 22,
+    "heightBasis": "estimate",
+    "floors": 7,
+    "floorsBasis": "mapped"
+   },
+   "sources": [
+    "wiki-rail",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "vayu-bhavan",
+   "title": "Vayu Bhawan",
+   "official": "Vayu Bhawan",
+   "group": "other",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Air Headquarters",
+   "body": "Headquarters of the Indian Air Force. The service headquarters are to move to the Defence Enclave.",
+   "purpose": "Headquarters of the Indian Air Force",
+   "design": "The southern twin of Rail Bhawan: a wedge-shaped block around a court.",
+   "materials": [
+    "Red and buff sandstone"
+   ],
+   "dims": {
+    "height": 18,
+    "heightBasis": "mapped",
+    "floors": 6,
+    "floorsBasis": "mapped"
+   },
+   "sources": [
+    "plan",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "jawaharlal-nehru-bhawan",
+   "title": "Jawaharlal Nehru Bhawan",
+   "short": "Nehru Bhawan",
+   "official": "Jawaharlal Nehru Bhawan",
+   "group": "other",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "External Affairs",
+   "body": "The Ministry of External Affairs' own building on Janpath. The plan keeps it. The ministry also has offices in Kartavya Bhavan-3.",
+   "purpose": "Ministry of External Affairs",
+   "design": "Linked blocks around three courts with a colonnaded entrance and sandstone cladding.",
+   "materials": [
+    "Buff and red sandstone"
+   ],
+   "dims": {
+    "height": 20,
+    "heightBasis": "estimate",
+    "floors": 5,
+    "floorsBasis": "estimate"
+   },
+   "sources": [
+    "plan",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "vanijya-bhawan",
+   "title": "Vanijya Bhawan",
+   "official": "Vanijya Bhawan",
+   "group": "other",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Commerce and Industry",
+   "body": "Home of the Department of Commerce and the Department for Promotion of Industry and Internal Trade. The plan keeps it.",
+   "purpose": "Ministry of Commerce and Industry",
+   "opened": "23 June 2022",
+   "design": "A compact green office block at Akbar Road and Man Singh Road.",
+   "materials": [
+    "Sandstone and glass"
+   ],
+   "dims": {
+    "height": 18,
+    "heightBasis": "mapped",
+    "floors": 6,
+    "floorsBasis": "mapped",
+    "floorArea": "19,234 sq m",
+    "floorAreaBasis": "published"
+   },
+   "facts": [
+    [
+     "Plot",
+     "4.33 acres"
+    ]
+   ],
+   "sources": [
+    "vanijya",
+    "plan",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "national-museum",
+   "title": "National Museum",
+   "official": "National Museum",
+   "group": "other",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Culture",
+   "body": "The national collection, in galleries around a round garden court. The building stays under the plan; the larger Yuge Yugeen Bharat museum is to open in North and South Block.",
+   "purpose": "Museum",
+   "opened": "1960",
+   "architect": "Ganesh Bikaji Deolalikar",
+   "design": "Three floors of galleries radiating from a circular court, with a colonnaded rotunda inside.",
+   "materials": [
+    "Buff sandstone"
+   ],
+   "dims": {
+    "height": 17,
+    "heightBasis": "estimate",
+    "floors": 3,
+    "floorsBasis": "mapped"
+   },
+   "facts": [
+    [
+     "Foundation stone",
+     "12 May 1955"
+    ],
+    [
+     "Second phase",
+     "1989"
+    ]
+   ],
+   "sources": [
+    "wiki-nm",
+    "plan",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "national-archives",
+   "title": "National Archives",
+   "official": "National Archives of India",
+   "group": "heritage",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Records",
+   "body": "The government's permanent records, in the only one of four planned museum and archive buildings that was built here to Lutyens' design. The plan keeps it.",
+   "purpose": "Public records",
+   "opened": "1926",
+   "architect": "Edwin Lutyens",
+   "design": "A classical front with paired columns and obelisk-like pylons over a red sandstone base.",
+   "materials": [
+    "Buff and red sandstone"
+   ],
+   "dims": {
+    "height": 12,
+    "heightBasis": "mapped"
+   },
+   "sources": [
+    "wiki-na",
+    "plan",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "hyderabad-house",
+   "title": "Hyderabad House",
+   "official": "Hyderabad House",
+   "group": "heritage",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "State guests",
+   "body": "Where the Prime Minister receives visiting heads of government. Built for the last Nizam of Hyderabad.",
+   "purpose": "State guest house and talks venue",
+   "architect": "Edwin Lutyens",
+   "design": "A butterfly plan: a domed entrance hall with wings opening at 55 degrees.",
+   "materials": [
+    "Buff sandstone and plaster"
+   ],
+   "dims": {
+    "height": 15,
+    "heightBasis": "mapped"
+   },
+   "facts": [
+    [
+     "Rooms",
+     "36"
+    ],
+    [
+     "Grounds",
+     "8.2 acres"
+    ]
+   ],
+   "sources": [
+    "wiki-hh",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "baroda-house",
+   "title": "Baroda House",
+   "official": "Baroda House",
+   "group": "heritage",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Northern Railway",
+   "body": "Headquarters of Northern Railway, in the former Delhi house of the Maharaja of Baroda.",
+   "purpose": "Headquarters of Northern Railway",
+   "architect": "Edwin Lutyens",
+   "materials": [
+    "Buff plaster and sandstone"
+   ],
+   "dims": {
+    "height": 15,
+    "heightBasis": "mapped"
+   },
+   "sources": [
+    "wiki-hh",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "jaipur-house",
+   "title": "Jaipur House",
+   "official": "National Gallery of Modern Art, Jaipur House",
+   "group": "heritage",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Modern art",
+   "body": "The National Gallery of Modern Art since 1954, in the former Delhi house of the Maharaja of Jaipur.",
+   "purpose": "National Gallery of Modern Art",
+   "opened": "1938",
+   "architect": "Arthur and Francis Blomfield",
+   "design": "Two wings opening from a central hall under a saucer dome, clad in red and buff sandstone.",
+   "materials": [
+    "Red and buff Dholpur sandstone"
+   ],
+   "dims": {
+    "height": 12,
+    "heightBasis": "mapped"
+   },
+   "sources": [
+    "wiki-jh",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "patiala-house",
+   "title": "Patiala House Courts",
+   "official": "Patiala House Courts",
+   "group": "heritage",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "District courts",
+   "body": "One of Delhi's district court complexes, in the former Delhi house of the Maharaja of Patiala.",
+   "purpose": "District courts",
+   "materials": [
+    "Buff plaster and sandstone"
+   ],
+   "dims": {
+    "height": 14,
+    "heightBasis": "estimate"
+   },
+   "sources": [
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "kartavya-path",
+   "title": "Kartavya Path",
+   "official": "Kartavya Path and the Central Vista lawns",
+   "group": "redeveloped",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Public space",
+   "body": "The ceremonial avenue from Raisina Hill to India Gate, and the route of the Republic Day parade. Its lawns, canals, bridges and lights were rebuilt and reopened in 2022.",
+   "purpose": "Ceremonial avenue and public lawns",
+   "opened": "Reopened 8 September 2022",
+   "history": "Laid out as Kingsway, then Rajpath, and renamed in 2022.",
+   "design": "Red granite walks, lawns with double rows of trees, and a canal on each side of the carriageway.",
+   "materials": [
+    "Red granite",
+    "Lawn",
+    "Water"
+   ],
+   "facts": [
+    [
+     "Works area",
+     "85.3 hectares"
+    ],
+    [
+     "Trees",
+     "4,087"
+    ],
+    [
+     "Walkways",
+     "16.5 km"
+    ]
+   ],
+   "sources": [
+    "wiki-path",
+    "pib-note",
+    "plan",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "india-gate",
+   "title": "India Gate",
+   "official": "India Gate (All India War Memorial)",
+   "group": "heritage",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Memorial",
+   "body": "The war memorial at the east end of Kartavya Path, the ceremonial axis that runs up to Rashtrapati Bhavan. Every new secretariat building must stay below its height.",
+   "purpose": "War memorial",
+   "opened": "12 February 1931",
+   "architect": "Edwin Lutyens",
+   "design": "A single great arch on a low red sandstone base, rising in steps to a deep cornice cut with imperial suns, with a shallow bowl on top.",
+   "materials": [
+    "Buff sandstone",
+    "Red Bharatpur stone"
+   ],
+   "dims": {
+    "height": 42,
+    "heightBasis": "published"
+   },
+   "facts": [
+    [
+     "Span of the arch",
+     "9.1 m"
+    ],
+    [
+     "Soldiers commemorated",
+     "74,187, of the First World War and after"
+    ],
+    [
+     "Canopy to the east",
+     "22 m tall, with a statue of Subhas Chandra Bose"
+    ]
+   ],
+   "sources": [
+    "wiki-ig",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "national-war-memorial",
+   "title": "National War Memorial",
+   "short": "War Memorial",
+   "official": "National War Memorial",
+   "group": "redeveloped",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Memorial",
+   "body": "Four rings of granite walls carrying the names of soldiers killed since Independence, around an obelisk with an eternal flame.",
+   "purpose": "War memorial",
+   "opened": "25 February 2019",
+   "architect": "Yogesh Chandrahasan, WeBe Design Lab",
+   "design": "Concentric circles drawn from the Chakravyuh formation, sunk below the lawns so the view to India Gate stays open.",
+   "materials": [
+    "Granite",
+    "Bronze"
+   ],
+   "dims": {
+    "height": 15.5,
+    "heightBasis": "estimate"
+   },
+   "facts": [
+    [
+     "Grounds",
+     "40 acres"
+    ],
+    [
+     "Rings",
+     "Amar, Veerta, Tyag and Rakshak Chakra"
+    ]
+   ],
+   "sources": [
+    "wiki-nwm",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "national-stadium",
+   "title": "Dhyan Chand Stadium",
+   "official": "Major Dhyan Chand National Stadium",
+   "group": "other",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "Sport",
+   "body": "The hockey stadium that closes the axis beyond India Gate. Kept low so the line of sight runs on towards Purana Qila.",
+   "purpose": "Hockey stadium",
+   "opened": "1933",
+   "architect": "Anthony S. DeMello",
+   "dims": {
+    "height": 14,
+    "heightBasis": "estimate"
+   },
+   "facts": [
+    [
+     "Seats",
+     "About 16,200"
+    ]
+   ],
+   "sources": [
+    "wiki-stadium",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  },
+  {
+   "id": "supreme-court",
+   "title": "Supreme Court of India",
+   "short": "Supreme Court",
+   "official": "Supreme Court of India",
+   "group": "other",
+   "status": "in-use",
+   "phase": "both",
+   "kicker": "The judiciary",
+   "body": "The Chief Justice and up to 37 other judges, a ceiling raised from 33 in 2026. Judges are picked by the collegium of senior judges, not by the government, though the President formally appoints them. Removal takes a special majority in both Houses.",
+   "purpose": "The apex court",
+   "opened": "1958",
+   "architect": "Ganesh Bhikaji Deolalikar, CPWD",
+   "history": "The Court first sat in the old Parliament building in 1950 and moved here in 1958.",
+   "design": "Wings set out like a pair of scales around a domed central court, with a colonnaded verandah.",
+   "materials": [
+    "Red and buff sandstone",
+    "Plaster"
+   ],
+   "dims": {
+    "height": 27.6,
+    "heightBasis": "published"
+   },
+   "facts": [
+    [
+     "Plot",
+     "17 acres"
+    ]
+   ],
+   "links": [
+    {
+     "label": "Trace the Chief Justice",
+     "href": "/chain/#cji"
+    },
+    {
+     "label": "How judges are chosen",
+     "href": "/offices/sc-judges/"
+    }
+   ],
+   "sources": [
+    "wiki-sc",
+    "sc-judges",
+    "osm"
+   ],
+   "confidence": "confirmed"
+  }
+ ]
+}

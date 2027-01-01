@@ -82,9 +82,70 @@ for (const c of comm.committees) {
 const seatIds = new Set([...ls.seats, ...rs.seats].map((s) => s.id));
 for (const n of graph.nodes) if (n.seat && !seatIds.has(n.seat)) err(`${n.id}: seat ${n.seat} is not a sitting member`);
 
+// Central Vista: every building and ministry placement cites known sources, points at real records and stands on its own ground.
+const vb = read('curated/vista-buildings.json'), vm = read('curated/vista-ministries.json'), vs = read('curated/vista-sources.json');
+const site = read('generated/vista-site.json');
+const graphOffices = new Set(graph.nodes.map((n) => n.id));
+const committeeIds = new Set(comm.committees.map((c) => c.id));
+const buildings = new Map(vb.buildings.map((b) => [b.id, b]));
+if (buildings.size !== vb.buildings.length) err('Vista: duplicate building id');
+for (const [k, s] of Object.entries(vs)) if (!/^https:\/\//.test(s.url) || !s.label || !s.kind) err(`Vista source ${k}: incomplete`);
+const cited = (list, tag) => { if (!list?.length) err(`${tag}: no source`); for (const k of list ?? []) if (!vs[k]) err(`${tag}: unknown source "${k}"`); };
+for (const b of vb.buildings) {
+  const tag = `Vista ${b.id}`;
+  cited(b.sources, tag);
+  for (const k of ['title', 'official', 'kicker', 'body']) if (!b[k]) err(`${tag}: no ${k}`);
+  if (!vb.groups[b.group]) err(`${tag}: unknown group ${b.group}`);
+  if (!vb.statuses[b.status]) err(`${tag}: unknown status ${b.status}`);
+  if (!vb.confidence[b.confidence]) err(`${tag}: unknown confidence ${b.confidence}`);
+  if (b.id !== 'kartavya-path' && !site.landmarks[b.id]) err(`${tag}: no footprint in vista-site.json`);
+  if (b.dims && !vb.basis[b.dims.heightBasis]) err(`${tag}: height has no basis`);
+  if (b.dims?.floors && !vb.basis[b.dims.floorsBasis]) err(`${tag}: floor count has no basis`);
+  if (/^kartavya-bhavan-/.test(b.id) && !(b.dims.height < 42)) err(`${tag}: taller than the published 42 m limit`);
+  for (const l of b.links ?? []) { const m = /^\/offices\/([^/]+)\//.exec(l.href); if (m && !graphOffices.has(m[1])) err(`${tag}: link to unknown office ${m[1]}`); }
+  for (const o of b.occupants ?? []) { if (!vm.basis[o[2]]) err(`${tag}: ${o[0]} has no basis`); cited(o[3], `${tag} ${o[0]}`); }
+}
+for (let n = 1; n <= 10; n++) if (!buildings.has(`kartavya-bhavan-${n}`)) err(`Vista: Kartavya Bhavan-${n} missing`);
+for (const m of [...vm.ministries, ...vm.offices]) {
+  const tag = `Vista ministry ${m.name}`;
+  if (m.committee && !committeeIds.has(m.committee)) err(`${tag}: unknown committee ${m.committee}`);
+  if (!m.placements?.length) err(`${tag}: no placement`);
+  for (const p of m.placements) {
+    if (!buildings.has(p.building)) err(`${tag}: unknown building ${p.building}`);
+    if (!vm.basis[p.basis]) err(`${tag}: unknown basis ${p.basis}`);
+    if (p.basis === 'building' && !p.sources.some((k) => vs[k]?.kind === 'official' || k === 'wiki-rail')) err(`${tag}: "confirmed here" needs an official source`);
+    if (p.basis === 'announced' && buildings.get(p.building)?.status === 'in-use') err(`${tag}: announced for a building already in use`);
+    if (p.basis !== 'announced' && !['in-use', 'conversion'].includes(buildings.get(p.building)?.status)) err(`${tag}: placed in ${p.building}, which is not in use`);
+    cited(p.sources, tag);
+  }
+}
+// Geography: footprints may not overlap each other or sit on a main street, and key distances must match the real ones.
+{
+  const pairs = (a) => a.reduce((r, v, i) => (i % 2 ? r : [...r, [v, a[i + 1]]]), []);
+  const inside = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
+  const rings = Object.entries(site.landmarks).map(([id, l]) => [id, l.o.map(pairs)]);
+  const phase = (id) => buildings.get(id)?.phase ?? 'both';
+  const clash = (p, q) => p.some(([x, z]) => inside(x, z, q)) || q.some(([x, z]) => inside(x, z, p));
+  for (let i = 0; i < rings.length; i++) for (let j = i + 1; j < rings.length; j++) {
+    const [a, pa] = rings[i], [b, pb] = rings[j], f = new Set([phase(a), phase(b)]);
+    if (f.has('plan') && f.has('today')) continue;
+    if (pa.some((p) => pb.some((q) => clash(p, q)))) err(`Vista geography: ${a} overlaps ${b}`);
+  }
+  const axis = new Set(['india-gate', 'india-gate-canopy', 'jaipur-column', 'national-war-memorial']);
+  for (const [w, k, line] of site.roads) if (k < 2) for (const [x, z] of pairs(line)) for (const [id, ps] of rings) if (!axis.has(id) && ps.some((p) => inside(x, z, p))) err(`Vista geography: ${id} sits on a ${w} m street at ${x}, ${z}`);
+  const at = (id) => site.landmarks[id].c;
+  const dist = (a, b) => Math.hypot(at(a)[0] - at(b)[0], at(a)[1] - at(b)[1]);
+  const near = (v, want, tol, what) => { if (Math.abs(v - want) > tol) err(`Vista geography: ${what} is ${v.toFixed(0)} m, expected about ${want} m`); };
+  near(dist('rashtrapati-bhavan', 'india-gate'), 2930, 40, 'Rashtrapati Bhavan to India Gate');
+  near(Math.abs(at('india-gate')[1] - at('rashtrapati-bhavan')[1]), 0, 3, 'India Gate off the axis');
+  near(dist('kartavya-bhavan-1', 'kartavya-bhavan-2'), 180, 6, 'Kartavya Bhavan-1 to 2');
+  near(dist('samvidhan-sadan', 'new-parliament'), 200, 10, 'old to new Parliament');
+  if (!(at('kartavya-bhavan-3')[0] < at('kartavya-bhavan-2')[0] && at('kartavya-bhavan-2')[0] < at('kartavya-bhavan-1')[0])) err('Vista geography: Kartavya Bhavan-3, 2, 1 must run west to east');
+}
+
 if (errors.length) {
   console.error(`Data validation failed (${errors.length}):`);
   for (const e of errors) console.error('  -', e);
   process.exit(1);
 }
-console.log(`Data OK: ${graph.edges.length + tmpl.edges.length} cited edges, ${ls.seats.length} LS and ${rs.seats.length} RS sitting members, ${comm.committees.length} committees.`);
+console.log(`Data OK: ${graph.edges.length + tmpl.edges.length} cited edges, ${ls.seats.length} LS and ${rs.seats.length} RS sitting members, ${comm.committees.length} committees, ${vb.buildings.length} Central Vista buildings.`);
