@@ -133,7 +133,7 @@ export function cite(ref: string): Citation {
 }
 
 // ---------- Graph helpers ----------
-export type GNode = (typeof graph.nodes)[number] & { seat?: string; committee?: string; href?: string; status?: string; measure?: string; tenure?: string; removal?: string };
+export type GNode = (typeof graph.nodes)[number] & { seat?: string; committee?: string; href?: string; status?: string; measure?: string; tenure?: string; removal?: string; otherMembers?: { label: string; sub: string; citation: string }[] };
 export type GEdge = (typeof graph.edges)[number] & { formal?: boolean; condition?: string; status?: string; role?: string };
 export const nodes = graph.nodes as GNode[];
 export const edges = graph.edges as GEdge[];
@@ -195,11 +195,13 @@ const statutory: Committee[] = nodes
         role: e.role === 'Chair' ? 'chair' : 'member', label: src.title, political: !!src.political, office: src.id,
       };
     });
+    // Members who hold no office on the graph, such as the jurist on the Lokpal panel.
+    for (const o of n.otherMembers ?? []) members.push({ seat: null, house: 'off', role: 'member', label: o.label, political: false });
     const out = edges.find((e) => e.from === n.id && e.type === 'selects');
     return {
       id: n.committee!, name: n.title, type: 'Statutory selection panels', group: 'Statutory selection panels',
       members, statutory: true, selects: out ? nodeById(out.to)!.title : undefined,
-      citation: ins.flatMap((e) => e.citation.map(cite)).filter((c, i, a) => a.findIndex((x) => x.detail === c.detail && x.url === c.url) === i),
+      citation: [...ins.flatMap((e) => e.citation), ...(n.otherMembers ?? []).map((o) => o.citation)].map(cite).filter((c, i, a) => a.findIndex((x) => x.detail === c.detail && x.url === c.url) === i),
       summary: n.summary,
     };
   });
@@ -236,7 +238,14 @@ export function governingShare(c: Committee) {
     if (seat) { total++; if (seat.party.coalition === 'nda') gov++; }
     else if (mem.label?.includes('Cabinet Minister')) { total++; gov++; }
   }
-  return { gov, total };
+  // A selection panel is counted out of everyone who sits on it, judges included; a committee out of its MPs.
+  return { gov, total: c.statutory ? c.members.length : total };
+}
+for (const n of nodes) {
+  const c = n.committee && committees.find((x) => x.id === n.committee);
+  if (!c) continue;
+  const { gov, total } = governingShare(c);
+  if (!n.measure?.startsWith(`${gov} of ${total} `)) throw new Error(`${n.id}: measure says "${n.measure}", the seats say ${gov} of ${total}`);
 }
 
 // ---------- Hemicycle geometry ----------

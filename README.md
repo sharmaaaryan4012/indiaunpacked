@@ -59,7 +59,7 @@ It covers the Lok Sabha (543 seats) and Rajya Sabha (245) seat by seat, 65 parli
 ## How It Works
 
 1. **Fetch.** `scripts/fetch-sansad.mjs` pulls the sitting members and committee rosters from the Lok Sabha and Rajya Sabha Secretariats' Digital Sansad APIs, and keeps only seats, parties and roles. Raw responses, which carry personal details, stay in an ignored `.cache/`.
-2. **Curate.** The appointment structure is entered by hand in `data/curated/`: 70 cited edges between offices, the state template, party colours with dated coalition announcements, the rule behind each of the 59 parliamentary committees, state rolls from each legislature's own site or the National e-Vidhan Application, and the delimitation Acts.
+2. **Curate.** The appointment structure is entered by hand in `data/curated/`: 90 cited edges between offices, the state template, party colours with dated coalition announcements, the rule behind each of the 59 parliamentary committees, state rolls from each legislature's own site or the National e-Vidhan Application, and the delimitation Acts.
 3. **Validate.** `scripts/validate-data.mjs` runs before every build. It fails on an uncited edge, a dangling reference, a committee with no description or rule, or seat totals that stop adding up (543, 233, 824).
 4. **Build.** Astro renders 165 static pages: one card per office, committee and ministry, a page per state, the seat maps, the graph, the glossary and sources.
 5. **Explore.** In the browser, Three.js draws the Central Vista, plain SVG draws the hemicycles and the graph, and a small script keeps the breadcrumb trail in session storage.

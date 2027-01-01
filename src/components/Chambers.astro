@@ -199,7 +199,7 @@ const clientCommittees = committees.map((c) => {
     function fly(c: C) {
       stage.hidden = false;
       stageTitle.textContent = c.name;
-      stageCount.textContent = c.total ? `${c.gov} of ${c.total} party seats are from the governing NDA` : '';
+      stageCount.textContent = c.total ? `${c.gov} of ${c.total} ${c.statutory ? 'selectors' : 'party seats'} are from the governing NDA` : '';
       const seated = c.members
         .map((m) => ({ m, el: m.seat ? root!.querySelector<SVGCircleElement>(`circle[data-seat="${m.seat}"]`) : null }))
         .filter((x) => x.el) as { m: Member; el: SVGCircleElement }[];
@@ -307,7 +307,7 @@ const clientCommittees = committees.map((c) => {
       if (c.summary) html += `<p>${esc(c.summary)}</p>`;
       if (c.selects) html += `<p>Selects: <strong>${esc(c.selects)}</strong></p>`;
       html += `<p>${c.members.length} members${lsN ? `, ${lsN} from the Lok Sabha` : ''}${rsN ? `, ${rsN} from the Rajya Sabha` : ''}${off.length ? `, ${off.length} from outside Parliament or not fixed by law` : ''}. Each member has left an empty ring at their seat in the chamber below; the chair sits at the top of the arc.</p>`;
-      if (c.total) html += `<p><strong>${c.gov} of ${c.total}</strong> members with a party seat are from the governing NDA.</p>`;
+      if (c.total) html += `<p><strong>${c.gov} of ${c.total}</strong> ${c.statutory ? 'selectors' : 'members with a party seat'} are from the governing NDA.</p>`;
       html += `<div class="split-bar" role="img" aria-label="Party split">${c.split.map((s) => `<span title="${esc(s.label)}: ${s.count}" class="${s.color.endsWith('00') ? 'hollow' : ''}" style="width:${(100 * s.count) / totalSplit}%;${s.color.endsWith('00') ? '' : `background:${s.color}`}"></span>`).join('')}</div>`;
       html += `<ul class="legend">${c.split.map((s) => `<li><span class="swatch${s.color.endsWith('00') ? ' neutral' : ''}" style="${s.color.endsWith('00') ? '' : `background:${s.color}`}"></span>${esc(s.label)} ${s.count}</li>`).join('')}</ul>`;
       if (off.length) html += `<h3>Members who do not sit in either House, or whose seat is not fixed</h3><ul class="off-chamber">${off.map((m) => `<li class="${m.political ? 'political' : ''}">${m.office ? `<a href="/offices/${m.office}/">${esc(m.label || 'Member')}</a>` : esc(m.label || 'Member')}</li>`).join('')}</ul><p class="small muted">Non-political offices such as the Chief Justice of India are drawn without party colour.</p>`;
