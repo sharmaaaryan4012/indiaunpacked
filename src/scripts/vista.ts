@@ -107,8 +107,11 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
   const home = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
   let idle = !reduce, idleFrom = 0, fly: { from: THREE.Vector3; to: THREE.Vector3; tFrom: THREE.Vector3; tTo: THREE.Vector3; t0: number; dur: number; lift: number } | null = null;
   controls.addEventListener('change', () => { dirty = true; }); controls.addEventListener('start', () => { idle = false; fly = null; });
+  // On touch a vertical swipe scrolls the page, so one finger only ever turns the scene and never tilts it.
+  const TILT = controls.maxPolarAngle, level = (on: boolean) => { const a = controls.getPolarAngle(); controls.minPolarAngle = on ? a : 0; controls.maxPolarAngle = on ? a : TILT; };
+  o.canvas.addEventListener('pointerdown', (e) => level(e.pointerType === 'touch'), true);
   function flyTo(pos: THREE.Vector3, target: THREE.Vector3) {
-    dirty = true; if (reduce) { camera.position.copy(pos); controls.target.copy(target); return; }
+    level(false); dirty = true; if (reduce) { camera.position.copy(pos); controls.target.copy(target); return; }
     const far = camera.position.distanceTo(pos); fly = { from: camera.position.clone(), to: pos, tFrom: controls.target.clone(), tTo: target, t0: performance.now(), dur: Math.min(2400, 1000 + far * 0.5), lift: Math.min(260, far * 0.14) };
   }
   function select(id: string | null) {
