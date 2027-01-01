@@ -146,6 +146,7 @@ indiaunpacked/
 │   ├── fetch-sansad.mjs         # Refresh seats and rosters
 │   ├── validate-data.mjs        # Runs before every build
 │   ├── build-vista-site.mjs     # OpenStreetMap extract and plots to data/generated/vista-site.json
+│   ├── build-vista-city.mjs     # The wider city, out to the horizon, to data/generated/vista-city.json
 │   └── make-images.mjs          # Favicons and the Open Graph image
 ├── src/
 │   ├── components/              # Card, Arc, Trail, Hemicycle, Chambers, AppointmentGraph, Term

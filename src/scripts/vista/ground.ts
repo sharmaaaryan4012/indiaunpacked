@@ -7,6 +7,8 @@ export interface Site {
   roads: [number, number, number[]][]; walks: [number, number[]][]; lawn: number[][]; park: number[][]; water: number[][]; paved: number[][]; wood: number[][]; gravel: number[][];
   context: [number, number[], ...number[][]][]; trees: number[];
 }
+// Everything around the detailed plan, out to the horizon (data/generated/vista-city.json).
+export interface City { context: Site['context']; roads: Site['roads']; park: number[][]; wood: number[][]; water: number[][]; trees: number[] }
 const smooth = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Raisina Hill, about 13 m above Vijay Chowk. The ramp keeps Lutyens' published gradient of roughly 1 in 22.
 export const HILL = 13;
@@ -47,20 +49,21 @@ class Layer {
 // Ground layers are painted in order without writing depth, so none of them flicker against each other.
 function lay(o: THREE.Mesh, order: number) { const m = o.material as THREE.Material; m.polygonOffset = true; m.polygonOffsetFactor = -order; m.polygonOffsetUnits = -order * 24; m.depthWrite = order === 0; o.renderOrder = order - 40; o.receiveShadow = true; }
 
-export function buildGround(site: Site, mats: Mats, phone: boolean) {
+export function buildGround(site: Site, around: City, mats: Mats, phone: boolean) {
   const root = new THREE.Group(), G = mats.ground;
   // Base plane: a grid that is fine on the hill and coarse elsewhere, running far past the mapped area into the haze.
   {
-    const xs = [-9000, -5000, -3200, -2400], zs = [-9000, -5000, -3000, -1800, -1000, -600]; for (let x = -2040; x <= -520; x += 16) xs.push(x); xs.push(0, 800, 1600, 2400, 3400, 5000, 9000); for (let z = -448; z <= 448; z += 16) zs.push(z); zs.push(600, 1000, 1800, 3000, 5000, 9000);
+    const xs = [-38000, -9000, -5000, -3200, -2400], zs = [-38000, -9000, -5000, -3000, -1800, -1000, -600]; for (let x = -2040; x <= -520; x += 16) xs.push(x); xs.push(0, 800, 1600, 2400, 3400, 5000, 9000, 38000); for (let z = -448; z <= 448; z += 16) zs.push(z); zs.push(600, 1000, 1800, 3000, 5000, 9000, 38000);
     const p: number[] = [], u: number[] = [], idx: number[] = []; for (const z of zs) for (const x of xs) { p.push(x, groundY(x, z), z); u.push(x, z); }
     for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) { const a = j * xs.length + i, b = a + 1, c = a + xs.length, d = c + 1; idx.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(idx); g.computeVertexNormals(); const o = new THREE.Mesh(g, G.earth); lay(o, 0); root.add(o);
   }
   const fill = (rings: number[][], mat: THREE.Material, order: number) => { const l = new Layer(); for (const r of rings) l.poly(pairs(r)); root.add(l.mesh(mat, order)); };
   const gardens: number[][] = [[-1222, 207, -902, 207, -902, 340, -1222, 340], [-1222, -346, -896, -346, -896, -208, -1222, -208], [2240, -1210, 2780, -1210, 2780, -930, 2240, -930]]; for (const s of [-1, 1]) for (const [x0, x1] of [[-560, -250], [-205, 372], [412, 978], [1018, 1262]]) { const a = s > 0 ? 62 : -345, b = s > 0 ? 345 : -62; gardens.push([x0, a, x1, a, x1, b, x0, b]); }
-  fill([...gardens, ...site.park], G.park, 1); fill(site.wood, G.wood, 2); fill(site.lawn, G.lawn, 3); fill(site.paved, G.paved, 4); fill(site.gravel, G.gravel, 5);
+  fill([...around.park, ...gardens, ...site.park], G.park, 1); fill([...around.wood, ...site.wood], G.wood, 2); fill(site.lawn, G.lawn, 3); fill(site.paved, G.paved, 4); fill(site.gravel, G.gravel, 5);
   // Streets: kerb, then surface, then lane marks.
   const kerb = new Layer(), minor = new Layer(), road = new Layer(), bajri = new Layer(), axis = new Layer(), marks = new Layer(), walk = new Layer();
+  for (const [w, , a] of around.roads) { const p = pairs(a); kerb.line(p, w + 3, false); road.line(p, w, false); }
   for (const [w, k, a] of site.roads) {
     const p = pairs(a);
     if (k === 0) { bajri.line(p, 27); axis.line(p, 14.5); continue; }
@@ -73,6 +76,7 @@ export function buildGround(site: Site, mats: Mats, phone: boolean) {
   root.add(kerb.mesh(G.kerb, 6), minor.mesh(G.minor, 7), road.mesh(G.road, 8), bajri.mesh(G.gravel.clone(), 9), axis.mesh(G.road.clone(), 10), marks.mesh(G.line, 11));
   // Canals, each with a stone kerb.
   const rim = new Layer(), water = new Layer(); for (const r of site.water) { const p = pairs(r); rim.poly(offset(ringArea(p) < 0 ? [...p].reverse() : p, 1.1)); water.poly(p); }
+  for (const a of around.water) water.poly(pairs(a));
   root.add(rim.mesh(G.kerb.clone(), 12)); const wm = water.mesh(mats.water, 13); root.add(wm); root.add(walk.mesh(G.walk, 14));
 
   // Soft contact shade around every large building, so nothing floats.
@@ -81,32 +85,32 @@ export function buildGround(site: Site, mats: Mats, phone: boolean) {
     for (const [id, l] of Object.entries(site.landmarks)) if (id !== 'national-stadium') for (const r of l.o) add(pairs(r), 7, 0.5); for (const b of site.context) add(pairs(b[1]), 3.5, 0.42);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); const o = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, fog: true })); lay(o, 15); root.add(o);
   }
-  root.add(city(site, phone)); const trees = plantTrees(site, phone); root.add(trees.group, furniture(site, mats));
+  root.add(city(site.context, phone, true), city(phone ? around.context.filter(([, o]) => Math.abs(ringArea(pairs(o))) > 350) : around.context, true, false)); const trees = plantTrees(site, around, phone); root.add(trees.group, furniture(site, mats));
   return { root, trees };
 }
 
 // ---------- The surrounding city: real footprints, windows on every wall, parapets and roof rooms ----------
-function city(site: Site, phone: boolean) {
+function city(context: Site['context'], phone: boolean, close: boolean) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d')!; g.fillStyle = '#f0ebe0'; g.fillRect(0, 0, 512, 512); let sd = 5; const rnd = () => ((sd = (sd * 48271) % 2147483647) / 2147483647);
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = i * 128, y = j * 128; g.fillStyle = 'rgba(120,100,80,0.35)'; g.fillRect(x, y + 120, 128, 3); g.fillStyle = '#d9d1c0'; g.fillRect(x + 26, y + 26, 76, 8); g.fillStyle = rnd() < 0.14 ? '#e7bd78' : rnd() < 0.5 ? '#4c5358' : '#5d6265'; g.fillRect(x + 32, y + 34, 64, 56); g.fillStyle = '#cfc7b7'; g.fillRect(x + 62, y + 34, 4, 56); g.fillRect(x + 28, y + 90, 72, 5); }
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const wallMat = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }), roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   const tints = [[0.9, 0.84, 0.74], [0.86, 0.8, 0.72], [0.93, 0.9, 0.84], [0.84, 0.74, 0.63], [0.8, 0.66, 0.56], [0.82, 0.8, 0.77]], out = new THREE.Group(), cells = new Map<string, Site['context']>();
-  for (const b of site.context) { const k = `${Math.floor(b[1][0] / 800)},${Math.floor(b[1][1] / 800)}`; cells.set(k, [...(cells.get(k) ?? []), b]); }
+  const S = close ? 800 : 2400; for (const b of context) { const k = `${Math.floor(b[1][0] / S)},${Math.floor(b[1][1] / S)}`; cells.set(k, [...(cells.get(k) ?? []), b]); }
   for (const list of cells.values()) {
     const W = { p: [] as number[], u: [] as number[], c: [] as number[] }, R = { p: [] as number[], c: [] as number[] };
     const quad = (a: number[], b: number[], c: number[], d: number[], col: number[], u0: number, u1: number, v1: number) => { W.p.push(...a, ...b, ...c, ...a, ...c, ...d); W.u.push(u0, 0, u1, 0, u1, v1, u0, 0, u1, v1, u0, v1); for (let i = 0; i < 6; i++) W.c.push(...col); };
     const roof = (a: Pt, b: Pt, c: Pt, y: number, col: number[]) => { const cr = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); for (const q of cr < 0 ? [a, b, c] : [a, c, b]) { R.p.push(q[0], y, q[1]); R.c.push(...col); } };
     for (const [h, o, ...holes] of list) {
-      const ring = pairs(o), gy = groundY(ring[0][0], ring[0][1]), col = tints[Math.floor(rnd() * tints.length)], area = Math.abs(ringArea(ring)), top = gy + h, par = h > 5 ? 0.9 : 0.4, floors = Math.max(1, Math.round(h / 3.4));
+      const ring = pairs(o), gy = groundY(ring[0][0], ring[0][1]), col = tints[Math.floor(rnd() * tints.length)].map((v) => v * 0.74), area = Math.abs(ringArea(ring)), top = gy + h, par = h > 5 ? 0.9 : 0.4, floors = Math.max(1, Math.round(h / 3.4));
       for (const r of [ring, ...holes.map(pairs)]) { let run = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 4)) / 4; quad([a[0], gy - 1, a[1]], [b[0], gy - 1, b[1]], [b[0], top, b[1]], [a[0], top, a[1]], col, 0, n, floors / 4); quad([a[0], top, a[1]], [b[0], top, b[1]], [b[0], top + par, b[1]], [a[0], top + par, a[1]], col.map((v) => v * 1.04), 0.01, 0.02, 0.01); run += L; } void run; }
-      const v = ring.map((p) => new THREE.Vector2(p[0], p[1])), hv = holes.map((q) => pairs(q).map((p) => new THREE.Vector2(p[0], p[1]))), all = [...ring, ...holes.flatMap(pairs)], rc = [0.56, 0.52, 0.45].map((k) => k * (0.9 + rnd() * 0.3));
+      const v = ring.map((p) => new THREE.Vector2(p[0], p[1])), hv = holes.map((q) => pairs(q).map((p) => new THREE.Vector2(p[0], p[1]))), all = [...ring, ...holes.flatMap(pairs)], rc = [0.45, 0.42, 0.37].map((k) => k * (0.9 + rnd() * 0.3));
       for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(v, hv)) roof(all[a], all[b], all[c], top, rc);
       if (area > 180 && !phone) for (let k = 0, n = Math.min(4, 1 + Math.floor(area / 700)); k < n; k++) { const q = ring[Math.floor(rnd() * ring.length)], cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length, x = q[0] + (cx - q[0]) * 0.45, z = q[1] + (cz - q[1]) * 0.45, w = 2 + rnd() * 1.6; if (!inside(x, z, ring)) continue; const e: Pt[] = [[x - w, z - w], [x + w, z - w], [x + w, z + w], [x - w, z + w]]; for (let i = 0; i < 4; i++) { const a = e[i], b = e[(i + 1) % 4]; quad([a[0], top, a[1]], [b[0], top, b[1]], [b[0], top + 2.6, b[1]], [a[0], top + 2.6, a[1]], col, 0.01, 0.02, 0.01); } roof(e[0], e[1], e[2], top + 2.6, rc); roof(e[0], e[2], e[3], top + 2.6, rc); }
     }
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(W.p, 3)); wg.setAttribute('uv', new THREE.Float32BufferAttribute(W.u, 2)); wg.setAttribute('color', new THREE.Float32BufferAttribute(W.c, 3)); wg.computeVertexNormals();
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(R.p, 3)); rg.setAttribute('color', new THREE.Float32BufferAttribute(R.c, 3)); rg.computeVertexNormals();
-    for (const m of [new THREE.Mesh(wg, wallMat), new THREE.Mesh(rg, roofMat)]) { m.castShadow = m.receiveShadow = true; out.add(m); }
+    for (const m of [new THREE.Mesh(wg, wallMat), new THREE.Mesh(rg, roofMat)]) { m.castShadow = m.receiveShadow = close; out.add(m); }
   }
   return out;
 }
@@ -139,7 +143,7 @@ function leafTexture() {
   g.fillStyle = '#ddd'; g.fillRect(60, 60, 8, 8); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 export interface Trees { group: THREE.Group; lod: (eye: THREE.Vector3) => boolean; hide: (test: (x: number, z: number) => boolean) => void; count: number }
-function plantTrees(site: Site, phone: boolean): Trees {
+function plantTrees(site: Site, around: City, phone: boolean): Trees {
   const geos = [treeGeometry(0), treeGeometry(1), treeGeometry(2)], mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, color: 0xcfd2bd }), leaf = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: leafTexture(), alphaTest: 0.45, side: THREE.DoubleSide, color: new THREE.Color(1.25, 1.22, 1.1) }), group = new THREE.Group(), S = 400, cells = new Map<string, number[]>(), t = site.trees;
   for (let i = 0; i < t.length; i += 4) { const avenue = Math.abs(t[i + 1]) < 110; if (phone && !avenue && (i / 4) % 5 > 2) continue; const k = `${Math.floor(t[i] / S)},${Math.floor(t[i + 1] / S)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k)!.push(i); }
   const chunks: { x: number; z: number; at: number; meshes: THREE.InstancedMesh[]; idx: number[] }[] = []; let sd = 3; const rnd = () => ((sd = (sd * 48271) % 2147483647) / 2147483647);
@@ -155,12 +159,11 @@ function plantTrees(site: Site, phone: boolean): Trees {
     base.computeBoundingSphere(); for (const o of meshes) o.boundingSphere = base.boundingSphere!.clone();
     chunks.push({ x: sx / idx.length, z: sz / idx.length, at: 2, meshes, idx });
   }
-  // Beyond the mapped area the city runs on as plain tree cover into the haze.
+  // The wider city: one light crown per tree, a little larger with distance so the cover reads the same from the axis.
   {
-    const [X0, Z0, X1, Z1] = site.bounds, n = phone ? 5000 : 15000, far = new THREE.InstancedMesh(geos[2], mat, n); let k = 0;
-    let cx = 0, cz = 0; // in groves, the way the Ridge and the bungalow gardens read from the air
-    while (k < n) { if (rnd() < 0.12) { cx = X0 - 1900 + rnd() * (X1 - X0 + 3600); cz = Z0 - 2000 + rnd() * (Z1 - Z0 + 3800); } const x = cx + (rnd() + rnd() - 1) * 130, z = cz + (rnd() + rnd() - 1) * 130, out = Math.max(X0 - x, x - X1, Z0 - z, z - Z1); if (out < 10 || rnd() < Math.sqrt(out / 2000)) continue; const s = 1 + rnd() * 0.8 + out / 1800; m.compose(pos.set(x, groundY(x, z) - 1, z), q.setFromAxisAngle(Y, rnd() * 6), scl.set(s * 1.15, s, s * 1.15)); far.setMatrixAt(k, m); col.setHSL(0.215 + rnd() * 0.08, 0.3, 0.14 + rnd() * 0.08); far.setColorAt(k++, col); }
-    far.computeBoundingSphere(); group.add(far);
+    const a = around.trees, step = phone ? 6 : 2, [X0, Z0, X1, Z1] = site.bounds, far = new THREE.InstancedMesh(geos[2], mat, Math.ceil(a.length / step)); let k = 0;
+    for (let i = 0; i < a.length; i += step) { const x = a[i], z = a[i + 1], out = Math.max(X0 - x, x - X1, Z0 - z, z - Z1, 0), s = (0.95 + rnd() * 0.5 + out / 3200) * (phone ? 1.35 : 1); m.compose(pos.set(x, groundY(x, z) - 0.5, z), q.setFromAxisAngle(Y, rnd() * 6), scl.set(s * 1.25, s, s * 1.25)); far.setMatrixAt(k, m); col.setHSL(0.215 + rnd() * 0.08, 0.3 + rnd() * 0.1, 0.15 + rnd() * 0.09); far.setColorAt(k++, col); }
+    far.count = k; far.computeBoundingSphere(); group.add(far);
   }
   const near = phone ? 330 : 620, mid = phone ? 900 : 1900;
   return {

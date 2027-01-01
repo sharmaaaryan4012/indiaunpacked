@@ -31,10 +31,13 @@ Bricolage Grotesque for headings, Manrope for everything else. JetBrains Mono is
 
 ## The home screen
 
-- Text has its own solid column. Nothing is laid over the scene except building names.
-- Opening a building puts its panel in that same column, so the scene is never covered.
+- "Who actually picks who runs India?" is the star. The headline, intro and buttons sit together as one block on the sky, top left. The camera sets the horizon just under the words, and the block steps aside when the ground rises behind it.
+- The opening view stands behind Rashtrapati Bhavan and looks down Kartavya Path to India Gate. It is also the widest view.
+- The sky is one plain colour and the far city fades into that same colour. No gradient, panel or shadow goes behind the text.
+- The city is real out to the horizon: mapped buildings, roads, parks and forest. No bare ground, no cut edge, no invented buildings.
+- Opening a building puts its panel in place of that block, in a solid column.
 - One strip of controls sits under the scene: which buildings, go to a building, map and key, zoom.
-- At rest only a few places are named, and each Kartavya Bhavan carries its number on its roof. More names appear on hover and as you get closer.
+- At rest only a few places are named, just above their roofs. Each Kartavya Bhavan keeps a flat number on its roof, and its name takes the same spot on hover. Numbers appear only once a roof is large enough to carry one. Rashtrapati Bhavan is named from below, so its dome stays clear.
 - The map and key open on hover, or on a tap.
 - On phones the order is text, scene, controls, panel.
 
