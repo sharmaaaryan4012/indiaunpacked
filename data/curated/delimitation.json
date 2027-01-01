@@ -1,30 +1,45 @@
 {
-  "asOf": "2026-11-30",
-  "status": "Introduced in the Lok Sabha on 30 November 2026. Not yet passed.",
-  "bills": [
-    { "title": "The Constitution (132nd Amendment) Bill, 2026", "role": "Raises the cap on Lok Sabha to 850 (815 from states, 35 from UTs) and on each Assembly to 650; requires the first delimitation to raise every state's and UT's Lok Sabha and Assembly seats by 50%; freezes each state's share of Lok Sabha seats until 2051; ties women's reservation to this delimitation." },
-    { "title": "The Delimitation (Second) Bill, 2026", "role": "Sets up the Delimitation Commission and its procedure; repeals the Delimitation Act, 2002." },
-    { "title": "The Union Territories Laws (Amendment) Second Bill, 2026", "role": "Applies the changes to UT legislatures." }
+  "asOf": "2027-01-01",
+  "status": "In force since 12 December 2026. The Commission was set up on 30 December 2026, with a term of two years.",
+  "acts": [
+    { "title": "The Constitution (107th Amendment) Act, 2026", "role": "Raises the cap on the Lok Sabha to 850 (815 from states, 35 from UTs) and on each Assembly to 650. The first delimitation must raise every state's and UT's Lok Sabha and Assembly seats by 50%. Each state's share of Lok Sabha seats stays frozen until 2051. One-third of seats are reserved for women once that delimitation is done." },
+    { "title": "The Delimitation Act, 2026", "role": "Sets up the Delimitation Commission and its procedure, and repeals the Delimitation Act, 2002. The Commission's final orders have the force of law and cannot be questioned in any court." },
+    { "title": "The Union Territories Laws (Amendment) Act, 2026", "role": "Applies the changes to the Assemblies of Delhi, Puducherry and Jammu and Kashmir." }
   ],
   "history": [
     { "date": "2026-04-16", "text": "First versions introduced: the Constitution (131st Amendment) Bill, the Delimitation Bill and the Union Territories Laws (Amendment) Bill, 2026." },
     { "date": "2026-04-17", "text": "The 131st Amendment Bill was defeated in the Lok Sabha, 298 for and 230 against, short of the two-thirds needed." },
-    { "date": "2026-11-30", "text": "The April Bills were withdrawn and the three November Bills introduced." }
+    { "date": "2026-11-30", "text": "The April Bills were withdrawn and the three November Bills introduced." },
+    { "date": "2026-12-01", "text": "The Lok Sabha passed all three. The Constitution amendment got 363 votes for and 166 against." },
+    { "date": "2026-12-03", "text": "The Rajya Sabha passed all three. The Constitution amendment got 177 votes for and 65 against." },
+    { "date": "2026-12-10", "text": "Ratification by half the state legislatures, 14 of 28, was complete." },
+    { "date": "2026-12-12", "text": "The President gave assent, and the Delimitation Act came into force the same day." },
+    { "date": "2026-12-30", "text": "The central government set up the Commission for two years, with a retired Supreme Court judge in the chair and the Chief Election Commissioner as a member." }
   ],
   "commission": [
-    { "id": "d-chair", "title": "Chairperson", "who": "A serving or retired Supreme Court judge", "chosenBy": "The central government (Union Council of Ministers)", "traceTo": "union", "votes": true },
-    { "id": "d-cec", "title": "Election Commission member", "who": "The CEC, or an Election Commissioner the CEC nominates", "chosenBy": "The CEC was chosen by the PM-chaired Selection Committee (2 of 3 from the governing side)", "traceTo": "union", "votes": true },
-    { "id": "d-sec", "title": "State member", "who": "The State Election Commissioner of the state concerned", "chosenBy": "Appointed by the Governor on that state government's advice (Art. 243K)", "traceTo": "state", "votes": true },
+    { "id": "d-chair", "title": "Chairperson", "who": "A serving or retired Supreme Court judge. The first chair is a retired one", "chosenBy": "The central government (Union Council of Ministers)", "traceTo": "union", "votes": true },
+    { "id": "d-cec", "title": "Election Commission member", "who": "The CEC, or an Election Commissioner the CEC nominates. The CEC holds the seat now", "chosenBy": "The CEC was chosen by the PM-chaired Selection Committee (2 of 3 from the governing side)", "traceTo": "union", "votes": true },
+    { "id": "d-sec", "title": "State member", "who": "The State Election Commissioner of the state concerned. Union territories with an Assembly count as states here", "chosenBy": "Appointed by the Governor on that state government's advice (Art. 243K)", "traceTo": "state", "votes": true },
     { "id": "d-assoc-ls", "title": "Associate members from the Lok Sabha", "who": "Five Lok Sabha members from the state (all of them if the state has five or fewer)", "chosenBy": "Nominated by the Speaker of the Lok Sabha", "traceTo": "ls-speaker", "votes": false },
     { "id": "d-assoc-mla", "title": "Associate members from the Assembly", "who": "Five members of the state's Legislative Assembly", "chosenBy": "Nominated by the Speaker of that Assembly", "traceTo": "state-speaker", "votes": false }
   ],
   "exceptions": {
-    "governor-nominee": "For Meghalaya and Nagaland the Bill makes a person nominated by the Governor the third member, in place of the State Election Commissioner. The Governor is appointed by the President on the Union government's advice."
+    "governor-nominee": "For Meghalaya and Nagaland the Act makes a person nominated by the Governor the third member, in place of the State Election Commissioner. The Governor is appointed by the President on the Union government's advice."
   },
-  "associateRule": "Associate members cannot vote or sign the Commission's decisions. Their dissenting proposals are published with the Commission's draft.",
+  "associateRule": "Associate members cannot vote or sign the Commission's decisions. Their dissenting proposals, if they want them published, appear with the Commission's draft.",
+  "process": [
+    "The Commission publishes its draft in the Gazette of India and the state gazettes, with any dissenting proposals.",
+    "It sets a date for objections and suggestions, and holds public sittings in each state.",
+    "Its final orders go into the Gazette and apply from the next general election to each House. Sitting Houses keep their present constituencies until they are dissolved."
+  ],
   "sources": [
-    { "label": "PRS bill summary: The Delimitation (Second) Bill, 2026", "url": "https://prsindia.org/files/bills_acts/bills_parliament/2026/Summary_Delimitation_(Second)_Bill_2026.pdf" },
-    { "label": "PRS: Issues for Consideration, Delimitation Bills of November 2026", "url": "https://prsindia.org/files/bills_acts/bills_parliament/2026/Issues_for_Consideration_Delimitation_Bills_Nov_2026.pdf" },
-    { "label": "PRS bill page", "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026" }
+    { "label": "Gazette of India: The Constitution (107th Amendment) Act, 2026", "url": "https://egazette.gov.in/WriteReadData/2026/278682.pdf" },
+    { "label": "Gazette of India: The Delimitation Act, 2026", "url": "https://egazette.gov.in/WriteReadData/2026/278681.pdf" },
+    { "label": "Gazette of India: The Union Territories Laws (Amendment) Act, 2026", "url": "https://egazette.gov.in/WriteReadData/2026/278680.pdf" },
+    { "label": "Gazette of India: commencement of the Delimitation Act, S.O. 6788(E)", "url": "https://egazette.gov.in/WriteReadData/2026/278701.pdf" },
+    { "label": "Press Information Bureau: questions and answers on the three Acts", "url": "https://www.pib.gov.in/FaqDetails.aspx?NoteId=161090&ModuleId=4&reg=3&lang=1" },
+    { "label": "Press Information Bureau: dates and votes", "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2348833" },
+    { "label": "DD News: the Commission is set up, 31 December 2026", "url": "https://ddnews.gov.in/en/centre-constitutes-delimitation-commission-under-justice-satish-chandra-sharma-cec-gyanesh-kumar-named-ex-officio-member/" },
+    { "label": "PRS: Issues for Consideration, Delimitation Bills of November 2026 (seat table)", "url": "https://prsindia.org/files/bills_acts/bills_parliament/2026/Issues_for_Consideration_Delimitation_Bills_Nov_2026.pdf" }
   ]
 }

@@ -63,15 +63,19 @@ const pickTitle = { ministry: 'Who holds it to account', committee: 'Who puts th
           <ul class="rows">
             {g.links.map((l) => (
               <li>
-                <a class:list={['row', { formal: l.formal }]} href={l.href}>
-                  <span class="txt">
-                    <span class="t">{l.title}</span>
-                    {l.sub && <span class="s">{l.sub}</span>}
-                  </span>
-                  {l.status && l.status !== 'in-force' && <span class={`tag ${l.status}`}>{l.status.replace('-', ' ')}</span>}
-                  {l.formal && <span class="tag formal">signs off</span>}
-                  <span class="go" aria-hidden="true">›</span>
-                </a>
+                {l.href ? (
+                  <a class:list={['row', { formal: l.formal }]} href={l.href}>
+                    <span class="txt">
+                      <span class="t">{l.title}</span>
+                      {l.sub && <span class="s">{l.sub}</span>}
+                    </span>
+                    {l.status && l.status !== 'in-force' && <span class={`tag ${l.status}`}>{l.status.replace('-', ' ')}</span>}
+                    {l.formal && <span class="tag formal">signs off</span>}
+                    <span class="go" aria-hidden="true">›</span>
+                  </a>
+                ) : (
+                  <div class="row still"><span class="txt"><span class="t">{l.title}</span>{l.sub && <span class="s">{l.sub}</span>}</span></div>
+                )}
               </li>
             ))}
           </ul>
@@ -80,14 +84,15 @@ const pickTitle = { ministry: 'Who holds it to account', committee: 'Who puts th
     </section>
   )}
 
-  {e.removedBy.length > 0 && (
+  {(e.removal || e.removedBy.length > 0) && (
     <section class="block">
-      <h2>Who can remove it</h2>
-      <ul class="rows">
+      <h2>How it can be removed</h2>
+      {e.removal && <p class="removal">{e.removal}</p>}
+      {e.removedBy.length > 0 && <ul class="rows">
         {e.removedBy.map((l) => (
           <li><a class="row" href={l.href}><span class="txt"><span class="t">{l.title}</span>{l.sub && <span class="s">{l.sub}</span>}</span><span class="go" aria-hidden="true">›</span></a></li>
         ))}
-      </ul>
+      </ul>}
     </section>
   )}
 
@@ -134,10 +139,11 @@ const pickTitle = { ministry: 'Who holds it to account', committee: 'Who puts th
   .group + .group { margin-top: 20px; }
   .verb { font-size: 0.82rem; color: var(--muted); margin: 0 0 8px; letter-spacing: 0.01em; max-width: none; }
   .verb span { display: inline; margin-left: 8px; color: var(--ink-2); opacity: 0.7; }
+  .removal { margin: 0 0 14px; color: var(--ink-2); max-width: 62ch; }
   .rows { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--paper-2); }
   .rows li + li { border-top: 1px solid var(--line); }
   .row { display: flex; align-items: center; gap: 12px; padding: 16px 18px; min-height: 60px; color: var(--ink); text-decoration: none; transition: background 140ms ease; }
-  .row:hover { background: var(--paper-3); color: var(--ink); }
+  .row:not(.still):hover { background: var(--paper-3); color: var(--ink); }
   .row:hover .go { color: var(--red-sandstone); transform: translateX(2px); }
   .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .t { font-size: 1.12rem; font-weight: 600; }

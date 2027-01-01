@@ -14,7 +14,7 @@
 
 "Appointed by the President" hides who really makes the choice. The President acts on the advice of the Council of Ministers (Art. 74). The Prime Minister chairs the panels that pick the Chief Election Commissioner, the CBI Director and the Lokpal. Presiding officers fill committee seats. India Unpacked lays the full chain out for every office, counts how many of the people choosing sit on the governing side, and cites the law behind each link.
 
-It covers the Lok Sabha (543 seats) and Rajya Sabha (245) seat by seat, 65 parliamentary committees and statutory selection panels, all 28 states and 8 union territories with their Assemblies and the six Legislative Councils, and the Delimitation Commission proposed by the Delimitation (Second) Bill, 2026.
+It covers the Lok Sabha (543 seats) and Rajya Sabha (245) seat by seat, 65 parliamentary committees and statutory selection panels, all 28 states and 8 union territories with their Assemblies and the six Legislative Councils, and the Delimitation Commission set up under the Delimitation Act, 2026.
 
 ---
 
@@ -51,7 +51,7 @@ It covers the Lok Sabha (543 seats) and Rajya Sabha (245) seat by seat, 65 parli
 - **Parliament, seat by seat**: both Houses drawn as hemicycles in party colour. Pick a committee and its members rise out of their real seats into a semicircle of their own.
 - **Every link cited**: each edge carries the Article of the Constitution, the section of an Act, or the Lok Sabha or Rajya Sabha rule behind it. The build fails if one is missing.
 - **States and union territories**: Lok Sabha, Rajya Sabha, Assembly and Council strength by party from each House's own roll, plus the state's appointment chain.
-- **Delimitation**: the Commission proposed on 30 November 2026, who chooses each member, and every state's seats now, under the Bills and by projected population.
+- **Delimitation**: the Commission set up on 30 December 2026, who chooses each member, and every state's seats now, after delimitation and by projected population.
 - **Search**: press `/` anywhere to jump to any office, committee, ministry or state. Acronyms such as CEC, LoP and CJI work.
 
 ---
@@ -59,7 +59,7 @@ It covers the Lok Sabha (543 seats) and Rajya Sabha (245) seat by seat, 65 parli
 ## How It Works
 
 1. **Fetch.** `scripts/fetch-sansad.mjs` pulls the sitting members and committee rosters from the Lok Sabha and Rajya Sabha Secretariats' Digital Sansad APIs, and keeps only seats, parties and roles. Raw responses, which carry personal details, stay in an ignored `.cache/`.
-2. **Curate.** The appointment structure is entered by hand in `data/curated/`: 70 cited edges between offices, the state template, party colours with dated coalition announcements, the rule behind each of the 59 parliamentary committees, state rolls from each legislature's own site or the National e-Vidhan Application, and the delimitation Bills.
+2. **Curate.** The appointment structure is entered by hand in `data/curated/`: 90 cited edges between offices, the state template, party colours with dated coalition announcements, the rule behind each of the 59 parliamentary committees, state rolls from each legislature's own site or the National e-Vidhan Application, and the delimitation Acts.
 3. **Validate.** `scripts/validate-data.mjs` runs before every build. It fails on an uncited edge, a dangling reference, a committee with no description or rule, or seat totals that stop adding up (543, 233, 824).
 4. **Build.** Astro renders 165 static pages: one card per office, committee and ministry, a page per state, the seat maps, the graph, the glossary and sources.
 5. **Explore.** In the browser, Three.js draws the Central Vista, plain SVG draws the hemicycles and the graph, and a small script keeps the breadcrumb trail in session storage.
@@ -135,7 +135,7 @@ indiaunpacked/
 │   │   ├── states.json          # Seats per state and UT
 │   │   ├── assemblies.json      # Assembly and Council strength from each House's roll
 │   │   ├── parties.json         # Party colours and dated coalition membership
-│   │   ├── delimitation.json    # The November 2026 Bills and the proposed Commission
+│   │   ├── delimitation.json    # The December 2026 Acts and the Commission
 │   │   ├── glossary.json        # Terms with the Article behind each
 │   │   ├── vista-buildings.json # Central Vista building register: status, size, design, confidence
 │   │   ├── vista-ministries.json # Ministry to building, with how firmly each is known

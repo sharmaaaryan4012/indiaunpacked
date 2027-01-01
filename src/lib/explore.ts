@@ -8,13 +8,13 @@ import { ministries, ministrySlug, placesOf } from './vista';
 import basisFile from '../../data/curated/committee-basis.json';
 
 export type Kind = 'post' | 'house' | 'panel' | 'committee' | 'ministry' | 'people';
-export interface Link { href: string; title: string; sub?: string; formal?: boolean; status?: string; party?: string }
+export interface Link { href?: string; title: string; sub?: string; formal?: boolean; status?: string; party?: string }
 export interface Group { verb: string; hint?: string; links: Link[] }
 export interface Fact { value: string; label: string }
 export interface ArcMember { color: string; label: string; chair?: boolean; hollow?: boolean; href?: string }
 export interface Entry {
   href: string; kind: Kind; eyebrow: string; title: string; lede: string;
-  facts: Fact[]; arc?: ArcMember[]; hemi?: 'ls' | 'rs';
+  facts: Fact[]; removal?: string; arc?: ArcMember[]; hemi?: 'ls' | 'rs';
   pickedBy: Group[]; decides: Group[]; removedBy: Link[];
   law: Citation[]; search: string; basis?: Citation[];
 }
@@ -49,6 +49,7 @@ function nodeEntries(): Entry[] {
         return { href: officeHref(src.id), title: src.title, sub: e.condition, formal: !!e.formal, status: e.status };
       }),
     })).filter((g) => g.links.length);
+    for (const o of n.otherMembers ?? []) pickedBy.find((g) => g.verb === 'Sitting on this panel')?.links.push({ title: o.label, sub: o.sub });
     // A panel's "nominates" edge (the PM's pick of a minister) reads better as a member.
     const decides: Group[] = DOWN.map(([t, verb]) => ({
       verb,
@@ -63,8 +64,7 @@ function nodeEntries(): Entry[] {
     if (m) facts.push({ value: m[1], label: m[2] });
     if (n.id === 'lok-sabha' || n.id === 'rajya-sabha') facts.push(...houseFacts(n.id === 'lok-sabha' ? 'ls' : 'rs'));
     const short = (t?: string) => t?.split(':')[0].split(' (')[0];
-    if (n.tenure && short(n.tenure)!.length <= 34) facts.push({ value: short(n.tenure)!, label: 'Tenure' });
-    if (n.removal && short(n.removal)!.length <= 34) facts.push({ value: short(n.removal)!, label: 'How it can be removed' });
+    if (n.tenure) facts.push({ value: short(n.tenure)!, label: 'Tenure' });
     let arc: ArcMember[] | undefined;
     if (n.committee) {
       const c = committees.find((x) => x.id === n.committee)!;
@@ -73,10 +73,10 @@ function nodeEntries(): Entry[] {
     const kind = KIND[n.kind] ?? 'post';
     return {
       href: officeHref(n.id), kind, eyebrow: n.status === 'proposed' ? `${EYEBROW[kind]} · proposed` : EYEBROW[kind],
-      title: n.title, lede: n.summary, facts: facts.slice(0, 3), arc,
+      title: n.title, lede: n.summary, facts, removal: n.removal, arc,
       hemi: n.id === 'lok-sabha' ? 'ls' : n.id === 'rajya-sabha' ? 'rs' : undefined,
       pickedBy, decides, removedBy,
-      law: uniqCites([...ins, ...outs].flatMap((e) => e.citation.map(cite))),
+      law: uniqCites([...[...ins, ...outs].flatMap((e) => e.citation), ...(n.otherMembers ?? []).map((o) => o.citation)].map(cite)),
       search: `${n.title} ${n.summary}`,
     };
   });

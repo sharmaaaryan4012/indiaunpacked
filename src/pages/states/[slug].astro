@@ -34,7 +34,7 @@ const verb: Record<string, string> = { elects: 'elects', appoints: 'formally app
 const isState = s.type === 'state';
 const align = (c: string) => (c === 'nda' ? 'part of the NDA' : c === 'india' ? 'part of the INDIA bloc' : 'in neither alliance');
 const gap = s.lsByPopulation != null ? s.lsProposed - s.lsByPopulation : 0;
-const oneLine = `${s.name} sends ${s.ls} MPs to the Lok Sabha${s.rs ? ` and ${s.rs} to the Rajya Sabha` : ''}. Under the delimitation Bills it would get ${s.lsProposed}, ${gap > 0 ? `${gap} more than` : gap < 0 ? `${-gap} fewer than` : 'about what'} its 2027 population alone would give${gap === 0 ? '' : ''}.`;
+const oneLine = `${s.name} sends ${s.ls} MPs to the Lok Sabha${s.rs ? ` and ${s.rs} to the Rajya Sabha` : ''}. The next delimitation takes it to ${s.lsProposed}, ${gap > 0 ? `${gap} more than` : gap < 0 ? `${-gap} fewer than` : 'about what'} its 2027 population alone would give${gap === 0 ? '' : ''}.`;
 const kind = s.type === 'state' ? 'State' : 'Union territory';
 const desc = `Who governs ${s.name}, how its Governor and Chief Minister are chosen, and its seats by party: ${s.ls} Lok Sabha seats${s.rs ? `, ${s.rs} Rajya Sabha` : ''}${s.assembly ? `, an Assembly of ${s.assembly}` : ''}${s.council ? ` and a Legislative Council of ${s.council}` : ''}. Who governs, and how the Governor, Chief Minister and State Election Commissioner are chosen.`;
 ---
@@ -49,7 +49,7 @@ const desc = `Who governs ${s.name}, how its Governor and Chief Minister are cho
   <p class="one-line">{oneLine}</p>
   <div class="tiles">
     <div class="tile"><span class="n mono">{s.ls}</span><span class="l"><Term id="lok-sabha">Lok Sabha</Term> seats</span></div>
-    <a class="tile hot" href={`/delimitation/?state=${s.slug}`}><span class="n mono">{s.lsProposed}</span><span class="l">under the delimitation Bills</span></a>
+    <a class="tile hot" href={`/delimitation/?state=${s.slug}`}><span class="n mono">{s.lsProposed}</span><span class="l">after delimitation</span></a>
     {s.rs > 0 && <div class="tile"><span class="n mono">{s.rs}</span><span class="l"><Term id="rajya-sabha">Rajya Sabha</Term> seats</span></div>}
     {s.assembly && <div class="tile"><span class="n mono">{s.assembly}</span><span class="l">Assembly seats{s.council ? ` · Council of ${s.council}` : ''}</span></div>}
   </div>

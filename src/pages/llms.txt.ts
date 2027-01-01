@@ -12,7 +12,7 @@ export const GET: APIRoute = ({ site }) => {
 - [Parliament, seat by seat](${u('/parliament/')}): both Houses by party; pick a committee and its members rise out of the chamber
 - [Committees](${u('/committees/')}): every committee and selection panel with its party split and the rule that created it
 - [States and union territories](${u('/states/')}): seats in Parliament, the Assembly and Council by party, and the state's appointment chain
-- [Delimitation](${u('/delimitation/')}): the Commission proposed by the Delimitation (Second) Bill, 2026, and seats state by state
+- [Delimitation](${u('/delimitation/')}): the Commission set up under the Delimitation Act, 2026, and seats state by state
 - [Glossary](${u('/glossary/')}): collegium, LoP, special majority and more, each with its Article
 - [Full description](${u('/llms-full.txt')}): every office, committee, ministry and state in one plain-text file
 
