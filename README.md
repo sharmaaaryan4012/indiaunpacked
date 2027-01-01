@@ -4,7 +4,7 @@
   <img src="public/apple-touch-icon.png" alt="India Unpacked icon" width="76" />
 </p>
 
-**India Unpacked** is an interactive map of who appoints whom in India. Spin a 3D Central Vista, tap a building, and follow power from post to post: a ministry to the committee that examines it, the committee to the MPs on it, the MPs to the seats they hold, and every link back to the Article or Act that creates it.
+**India Unpacked** is an interactive map of who appoints whom in India. Move over a 3D Central Vista, pick a building, and follow power from post to post: a ministry to the committee that examines it, the committee to the MPs on it, the MPs to the seats they hold, and every link back to the Article or Act that creates it.
 
 **[Live site (`indiaunpacked.saaryan.com`)](https://indiaunpacked.saaryan.com)** · **[Preview](#preview)** · **[How it works](#how-it-works)** · **[Architecture](#architecture)** · **[Local Development](#local-development)**
 
@@ -22,7 +22,7 @@ It covers the Lok Sabha (543 seats) and Rajya Sabha (245) seat by seat, 65 parli
 
 <table>
   <tr>
-    <td colspan="2"><img src="docs/images/home.png" alt="The 3D Central Vista homepage with Rashtrapati Bhavan, Parliament, the Kartavya Bhavans, India Gate and the Supreme Court" /></td>
+    <td colspan="2"><img src="docs/images/home.jpg" alt="The home page: the 3D Central Vista seen from behind Rashtrapati Bhavan, down Kartavya Path to India Gate, with the city around it" /></td>
   </tr>
   <tr>
     <td align="center"><strong>Committees rise from their seats</strong></td>
@@ -46,8 +46,9 @@ It covers the Lok Sabha (543 seats) and Rajya Sabha (245) seat by seat, 65 parli
 
 ## Key Features
 
-- **3D Central Vista**: low-poly models of Rashtrapati Bhavan, North and South Block, Sansad Bhavan, Samvidhan Sadan, Seva Teerth, Kartavya Bhavan 1 to 3 (with 4, 5 and 9 outlined where they are planned), India Gate and the Supreme Court, built in code with Three.js. Tap a building to open what is decided there.
-- **The rabbit hole**: every office, committee and ministry has its own card showing who picks it, what it picks and who can remove it. Each link opens the next card, and a breadcrumb keeps the path you took.
+- **3D Central Vista**: 36 places from Rashtrapati Bhavan to the Supreme Court, built in code with Three.js on their real footprints, with the surrounding city out to the horizon. Pick a building for its status, size, design, history and sources, the ministries inside it and who chooses whom there. Switch between the full plan, with all ten Kartavya Bhavans, and what is standing today.
+- **Moves like a maps app**: two fingers or a drag to move, pinch or wheel to zoom to the building you point at, right-drag or twist to turn, click or tap to go there. Scrolling past the edge of the map carries on down the page.
+- **The rabbit hole**: every office, committee and ministry has its own card showing who picks it, who signs, who advises, how long the term runs and how it can be removed. Each link opens the next card, and a breadcrumb keeps the path you took.
 - **Parliament, seat by seat**: both Houses drawn as hemicycles in party colour. Pick a committee and its members rise out of their real seats into a semicircle of their own.
 - **Every link cited**: each edge carries the Article of the Constitution, the section of an Act, or the Lok Sabha or Rajya Sabha rule behind it. The build fails if one is missing.
 - **States and union territories**: Lok Sabha, Rajya Sabha, Assembly and Council strength by party from each House's own roll, plus the state's appointment chain.
@@ -115,7 +116,8 @@ graph TD
 ## Tech Stack
 
 - **Framework**: Astro 5 (static output), TypeScript
-- **3D**: Three.js 0.170 with instanced meshes, dusk lighting and collision-free HTML labels
+- **3D**: Three.js 0.170 with instanced meshes, rendering on demand, and HTML labels that never overlap
+- **Map data**: OpenStreetMap footprints, roads, parks and trees, © OpenStreetMap contributors (ODbL)
 - **Charts**: hand-written SVG hemicycles and appointment graph, no chart library
 - **Type**: Bricolage Grotesque, Manrope and JetBrains Mono
 - **Discoverability**: per-page canonical URLs, Open Graph and Twitter cards, schema.org `WebSite`, `WebPage`, `BreadcrumbList` and `DefinedTermSet` JSON-LD, `sitemap.xml`, `robots.txt`, [`llms.txt`](https://indiaunpacked.saaryan.com/llms.txt) and [`llms-full.txt`](https://indiaunpacked.saaryan.com/llms-full.txt)
@@ -158,8 +160,8 @@ indiaunpacked/
 │   │   ├── seo.ts               # Descriptions, breadcrumbs, author identity
 │   │   └── llms.ts              # Shared text for llms.txt and llms-full.txt
 │   ├── pages/                   # Routes, plus sitemap, robots, llms and search index
-│   ├── scripts/vista.ts         # Central Vista: light, camera, labels, picking, overview map
-│   ├── scripts/vista/           # Materials and geometry kit, building models, ground and trees
+│   ├── scripts/vista.ts         # Central Vista: light, camera, labels, overview map
+│   ├── scripts/vista/           # Gestures, materials and geometry kit, building models, ground and trees
 │   ├── scripts/vista-panel.ts   # The panel for one building and its ministry chain
 │   └── styles/global.css        # Design tokens and base styles
 ├── public/                      # Icons and the Open Graph image
@@ -192,7 +194,7 @@ Set `SITE_URL` to build for a domain other than `https://indiaunpacked.saaryan.c
 
 ## Sources
 
-The Constitution of India, central Acts on India Code, the Rules of Procedure of both Houses, the Lok Sabha and Rajya Sabha Secretariats (Digital Sansad), each state legislature's own roll, the Central Vista plan, and PRS Legislative Research. The full list, with dates, is on the [Sources](https://indiaunpacked.saaryan.com/sources/) page. India Unpacked is an independent project and not a government website.
+The Constitution of India, central Acts on India Code, the Rules of Procedure of both Houses, the Lok Sabha and Rajya Sabha Secretariats (Digital Sansad), each state legislature's own roll, the Central Vista plan, the Gazette of India, OpenStreetMap, and PRS Legislative Research. The full list, with dates, is on the [Sources](https://indiaunpacked.saaryan.com/sources/) page. India Unpacked is an independent project and not a government website.
 
 ---
 
