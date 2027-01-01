@@ -1,7 +1,7 @@
 // Materials and a small geometry kit for the Central Vista. Units are metres; every texture is drawn in code.
 import * as THREE from 'three';
 
-export type MatKey = 'buff' | 'red' | 'cream' | 'marble' | 'jali' | 'glass' | 'paneGlass' | 'atrium' | 'copper' | 'metal' | 'bronze' | 'roof' | 'granite' | 'dark' | 'lawn' | 'water' | 'lamp' | 'solar' | 'turf' | 'hedge';
+export type MatKey = 'buff' | 'red' | 'cream' | 'marble' | 'jali' | 'glass' | 'paneGlass' | 'atrium' | 'copper' | 'metal' | 'bronze' | 'roof' | 'granite' | 'dark' | 'lawn' | 'water' | 'lamp' | 'solar' | 'hedge';
 export type Pt = [number, number];
 
 // ---------- Textures ----------
@@ -73,7 +73,7 @@ const solarTex = () => canvasTex(256, (g, s) => {
   for (let i = 0; i < 8; i++) { g.fillRect((i * s) / 8, 0, 2, s); g.fillRect(0, (i * s) / 8, s, 2); }
 });
 
-export const SIZES: Partial<Record<MatKey, number>> = { buff: 7.2, red: 6, cream: 9, marble: 5, jali: 4.8, glass: 12, paneGlass: 12, atrium: 12, copper: 12, metal: 8, bronze: 4, roof: 16, granite: 6, lawn: 40, water: 30, solar: 8, turf: 24, hedge: 4 };
+export const SIZES: Partial<Record<MatKey, number>> = { buff: 7.2, red: 6, cream: 9, marble: 5, jali: 4.8, glass: 12, paneGlass: 12, atrium: 12, copper: 12, metal: 8, bronze: 4, roof: 16, granite: 6, lawn: 40, water: 30, solar: 8, hedge: 4 };
 export interface Mats { get(k: MatKey): THREE.MeshStandardMaterial; ground: Record<string, THREE.MeshStandardMaterial>; water: THREE.MeshStandardMaterial }
 
 export function makeMaterials(): Mats {
@@ -96,7 +96,6 @@ export function makeMaterials(): Mats {
     granite: m({ color: 0xb98d78, map: paving, roughness: 0.62 }),
     dark: m({ color: 0x2c2a28, roughness: 0.6, metalness: 0.2 }),
     lawn: m({ color: 0x6f8a47, map: noise, roughness: 1 }),
-    turf: m({ color: 0x2f5f9a, map: plain, roughness: 0.9 }),
     water: m({ color: 0x35565a, roughness: 0.12, metalness: 0.3, envMapIntensity: 1.5 }),
     lamp: m({ color: 0xffe2ad, emissive: 0xffc877, emissiveIntensity: 2.2, roughness: 0.6 }),
     solar: m({ color: 0xffffff, map: solarTex(), roughness: 0.25, metalness: 0.4 }),

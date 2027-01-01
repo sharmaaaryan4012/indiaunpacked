@@ -383,13 +383,11 @@ const vigyan: Model = (b, f, g) => {
   // The chaitya-arch entrance in green marble.
   const x = 617, z = 318.5; b.box('marble', x, 0, z, 26, 17, 2.6); const n = 14; for (let i = 0; i < n; i++) { const P = (k: number) => { const a = Math.PI - (k / n) * Math.PI; return [x + Math.cos(a) * 7.2 * (1 + 0.14 * Math.sin(a * 2) ** 2), 5.4 + Math.sin(a) * 8.6]; }, [x0, y0] = P(i), [x1, y1] = P(i + 1); b.quad('paneGlass', [x0, 0.4, z + 1.45], [x1, 0.4, z + 1.45], [x1, y1, z + 1.45], [x0, y0, z + 1.45], [0, 0, 1]); } b.box('red', x, 4.2, z + 7, 22, 0.5, 12);
 };
+// Background only: the plain shape of the stands, in the same stone as the city around them.
 const stadium: Model = (b, _f, g) => {
-  const [x, z] = [2228, 2]; b.at(x, g(x, z), z); const o = roundRect(0, 0, 128, 196, 46, 8), rows = 9;
-  // Terraces step down to a blue hockey pitch; the deeper stand faces the axis from the west.
-  for (let k = 0; k < rows; k++) { const i = offset(o, -k * 3.2), j = offset(o, -(k + 1) * 3.2), y = 13 - k * 1.35; b.walls(k % 2 ? 'cream' : 'roof', j, y - 1.35, y, true); for (let q = 0; q < o.length; q++) { const n = (q + 1) % o.length; b.quad(k % 3 === 1 ? 'turf' : 'cream', [i[q][0], y, i[q][1]], [i[n][0], y, i[n][1]], [j[n][0], y, j[n][1]], [j[q][0], y, j[q][1]], [0, 1, 0]); } }
-  b.facade(o, { y: 0, floors: 2, floor: 6.5, bay: 6.4, win: 3.6, winH: 4.4, wall: 'buff', depth: 1.4, minEdge: 4 }); b.band('red', o, 13, 13.3, 0.8, 0.4); b.cap('granite', offset(o, -28), 0.5); b.box('turf', 0, 0.5, 0, 60, 0.15, 96); for (const s of [-1, 1]) { b.box('marble', 0, 0.66, s * 45.6, 55, 0.03, 0.4); b.box('marble', s * 27.4, 0.66, 0, 0.4, 0.03, 91.4); } b.box('marble', 0, 0.66, 0, 55, 0.03, 0.4);
-  b.box('metal', -60, 17, 0, 24, 0.5, 110); for (let k = -4; k <= 4; k++) b.box('dark', -70, 8, k * 12, 0.5, 9, 0.5); for (const [i, k] of [[-62, -92], [62, -92], [62, 92], [-62, 92]]) { b.cyl('dark', i, 0, k, 0.7, 0.4, 38, 8); b.box('lamp', i, 36, k, 5, 3.4, 1); }
-  b.box('red', 0, 0, -99, 20, 17, 5); b.box('dark', 0, 0, -101.6, 10, 11, 0.3); b.at(0, 0, 0);
+  const [x, z] = [2228, 2]; b.at(x, g(x, z), z); const o = roundRect(0, 0, 128, 196, 46, 8), inner = offset(o, -28); b.walls('roof', o, 0, 12);
+  for (let q = 0; q < o.length; q++) { const n = (q + 1) % o.length; b.quad('roof', [o[q][0], 12, o[q][1]], [o[n][0], 12, o[n][1]], [inner[n][0], 1, inner[n][1]], [inner[q][0], 1, inner[q][1]], [0, 1, 0]); }
+  b.cap('lawn', inner, 0.9); b.at(0, 0, 0);
 };
 
 const N = 1 as const, S = -1 as const; // which way the entrance faces: 1 south, -1 north

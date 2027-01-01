@@ -1413,34 +1413,6 @@
    "confidence": "confirmed"
   },
   {
-   "id": "national-stadium",
-   "title": "Dhyan Chand Stadium",
-   "official": "Major Dhyan Chand National Stadium",
-   "group": "other",
-   "status": "in-use",
-   "phase": "both",
-   "kicker": "Sport",
-   "body": "The hockey stadium that closes the axis beyond India Gate. Kept low so the line of sight runs on towards Purana Qila.",
-   "purpose": "Hockey stadium",
-   "opened": "1933",
-   "architect": "Anthony S. DeMello",
-   "dims": {
-    "height": 14,
-    "heightBasis": "estimate"
-   },
-   "facts": [
-    [
-     "Seats",
-     "About 16,200"
-    ]
-   ],
-   "sources": [
-    "wiki-stadium",
-    "osm"
-   ],
-   "confidence": "confirmed"
-  },
-  {
    "id": "supreme-court",
    "title": "Supreme Court of India",
    "short": "Supreme Court",

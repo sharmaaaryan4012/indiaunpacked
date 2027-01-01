@@ -58,10 +58,11 @@ const text = { groups, statuses, basis: basisText, dimBasis, confidence: confide
           <div class="legend" id="vista-legend" role="group" aria-label="Show one kind of building">
             {Object.entries(groups).map(([g, name]) => <button type="button" data-group={g} aria-pressed="false"><i></i>{name}</button>)}
           </div>
-          <p class="how">Buildings as of {asOf}. Numbers on roofs are the ten Kartavya Bhavans. <span class="desk">Drag to turn, scroll to zoom, right-drag to move.</span><span class="touch">Swipe to turn, pinch to zoom.</span></p>
+          <p class="how">Buildings as of {asOf}. Numbers on roofs are the ten Kartavya Bhavans. <span class="desk">Two fingers or a drag to move, pinch or wheel to zoom, right-drag to turn. Click a building to go there.</span><span class="touch">Two fingers, or one sideways, to move. Pinch to zoom, twist to turn. Tap a building to go there.</span></p>
         </div>
       </div>
       <button type="button" class="ctl" id="vista-home" hidden>Full view</button>
+      <a class="ctl" id="vista-story" href="#story" hidden>Start the story</a>
       <p class="credit">Map data <a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a></p>
     </div>
     <aside class="vista-card" id="vista-card" data-vista-avoid aria-label="Building" hidden>
@@ -176,6 +177,7 @@ const text = { groups, statuses, basis: basisText, dimBasis, confidence: confide
   .hero.open .bar { grid-column: 2; padding-left: 16px; }
   .bar { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--gutter); border-top: 1px solid var(--line); background: var(--paper); }
   .ctl { min-height: 44px; border: 1px solid var(--line-strong); border-radius: var(--radius); background-color: var(--paper); color: var(--ink); font: 600 0.88rem var(--font-sans); white-space: nowrap; }
+  a.ctl:not([hidden]) { display: inline-flex; align-items: center; padding: 0 16px; text-decoration: none; } a.ctl:hover { border-color: var(--ink-2); }
   button.ctl { padding: 0 16px; cursor: pointer; } button.ctl:hover { border-color: var(--ink-2); }
   button.ctl[aria-expanded="true"] { background: var(--paper-3); border-color: var(--ink-2); }
   .seg, .zoom { display: flex; overflow: hidden; }
@@ -373,7 +375,7 @@ const text = { groups, statuses, basis: basisText, dimBasis, confidence: confide
   };
   if (gl) {
     mountVista({
-      canvas: $<HTMLCanvasElement>('vista'), labels: $('vista-labels'), maps: [$<HTMLCanvasElement>('vista-map'), plan], site: data.dataset.site!, city: data.dataset.city!, onSelect: show, onMove: (moved) => { $('vista-home').hidden = !moved || !!current; }, onCover: (on) => copy.classList.toggle('aside', on),
+      canvas: $<HTMLCanvasElement>('vista'), labels: $('vista-labels'), maps: [$<HTMLCanvasElement>('vista-map'), plan], site: data.dataset.site!, city: data.dataset.city!, onSelect: show, onMove: (moved) => { $('vista-home').hidden = !moved || !!current; }, onCover: (on) => { copy.classList.toggle('aside', on); $('vista-story').hidden = !on; },
       text: () => copy.hidden ? [] : [copy.querySelector('.lede')!.getBoundingClientRect()],
       landmarks: panels.map((p) => ({ id: p.id, title: p.title, short: p.short ?? p.title, num: p.num, group: p.group, phase: p.phase ?? 'both', height: p.dims?.height ?? 0 })),
       onProgress: (k) => { $('vista-bar').style.transform = `scaleX(${k})`; },

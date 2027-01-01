@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { makeMaterials, offset as grow, pairs, type Pt } from './vista/kit';
+import { listen } from './vista/gestures';
 import { buildModel, MODELS } from './vista/models';
 import { buildGround, groundY, HILL, type City, type Site } from './vista/ground';
 
@@ -24,7 +25,7 @@ const PRIORITY = ['rashtrapati-bhavan', 'new-parliament', 'india-gate', 'seva-te
 const VIEW: Record<string, [number, number, number]> = {
   'rashtrapati-bhavan': [1, 0.42, 0.42], 'north-block': [0.8, 0.5, 1], 'south-block': [0.8, 0.5, -1], 'samvidhan-sadan': [0.5, 0.62, 1], 'new-parliament': [-0.75, 0.62, 0.95],
   'seva-teerth': [-0.95, 0.55, -0.75], 'vice-presidents-enclave': [0.35, 0.7, 1], 'pm-residence': [0.55, 0.7, -1], 'india-gate': [-1, 0.24, 0.5], 'national-war-memorial': [-0.9, 0.62, 0.55], 'kartavya-path': [1, 0.3, 0.12],
-  'national-stadium': [-1, 0.6, 0.5], 'supreme-court': [-0.35, 0.55, 1], 'national-museum': [-0.9, 0.55, -0.8], 'jawaharlal-nehru-bhawan': [0.8, 0.55, -0.9], 'rail-bhavan': [0.9, 0.55, 0.8], 'vayu-bhavan': [0.9, 0.55, -0.8],
+  'supreme-court': [-0.35, 0.55, 1], 'national-museum': [-0.9, 0.55, -0.8], 'jawaharlal-nehru-bhawan': [0.8, 0.55, -0.9], 'rail-bhavan': [0.9, 0.55, 0.8], 'vayu-bhavan': [0.9, 0.55, -0.8],
 };
 export const GROUP_COLOR: Record<string, string> = { heritage: '#d9b48a', redeveloped: '#f08a4b', building: '#f08a4b', announced: '#eee7db', other: '#9aa3a9' };
 // Rashtrapati Bhavan is named from below, which leaves its dome and the axis behind it clear.
@@ -111,34 +112,42 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
 
   // ---------- Camera ----------
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-  const controls = new OrbitControls(camera, o.canvas); o.canvas.style.touchAction = 'pan-y';
-  controls.enableDamping = true; controls.dampingFactor = 0.07; controls.maxPolarAngle = Math.PI * 0.485; controls.minDistance = 45; controls.screenSpacePanning = false; controls.zoomToCursor = !phone; controls.zoomSpeed = 0.8; controls.rotateSpeed = 0.7;
+  const controls = new OrbitControls(camera, o.canvas); controls.enabled = false; // it only keeps the limits; ./vista/gestures.ts does the listening
+  controls.maxPolarAngle = Math.PI * 0.485; controls.minDistance = 45;
   const home = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
   let idle = true, fly: { from: THREE.Vector3; to: THREE.Vector3; tFrom: THREE.Vector3; tTo: THREE.Vector3; t0: number; dur: number; lift: number } | null = null;
   const report = () => { if (!selected) o.onMove?.((fly?.to ?? camera.position).distanceTo(home.pos) > home.pos.distanceTo(home.target) * 0.06); };
-  controls.addEventListener('change', () => { dirty = true; }); controls.addEventListener('start', () => { idle = false; if (fly) fly.dur = Math.min(fly.dur, performance.now() - fly.t0 + 160); }); controls.addEventListener('end', () => { report(); });
-  // On touch a vertical swipe scrolls the page, so one finger only ever turns the scene and never tilts it.
+  controls.addEventListener('change', () => { dirty = true; });
   // Close to a building the view can drop to eye level; from further out it stays as high as the opening view.
   const away = () => { const k = Math.min(1, Math.max(0, (camera.position.distanceTo(controls.target) - 800) / Math.max(1, controls.maxDistance * 0.97 - 800))); return k * k * (3 - 2 * k); };
-  const TILT = controls.maxPolarAngle, tilt = () => TILT - Math.max(0, TILT - Math.atan2(Math.hypot(home.pos.x - home.target.x, home.pos.z - home.target.z), home.pos.y) - 0.004) * away(); let held = false;
-  const level = (on: boolean) => { const a = controls.getPolarAngle(); held = on; controls.minPolarAngle = on ? a : 0; controls.maxPolarAngle = on ? a : tilt(); };
-  o.canvas.addEventListener('pointerdown', (e) => level(e.pointerType === 'touch'), true);
-  let pull = 0, pullAt = 0, lastWheel = 0, lets = false; const grip = new THREE.Vector3();
-  // Scales a flight's landing point, so a zoom during a flight adds to it instead of stopping it half way.
-  const stretch = (by: number) => { if (!fly) return; const a = fly.to.clone().sub(fly.tTo); a.setLength(Math.min(controls.maxDistance, Math.max(controls.minDistance, a.length() * by))); fly.to = fly.tTo.clone().add(a); };
-  o.canvas.parentElement!.addEventListener('wheel', (e) => {
-    const pinch = e.ctrlKey, now = performance.now(), fresh = now - lastWheel > 260, d = (fly?.to ?? camera.position).distanceTo(fly?.tTo ?? controls.target); lastWheel = now; e.stopPropagation();
-    // At the widest view there is nothing left to zoom out to, so a new scroll down moves the page on, and a scroll up brings it back.
-    if (fresh) lets = !pinch && ((e.deltaY > 0 && !selected && d > controls.maxDistance * 0.985) || (e.deltaY < 0 && o.canvas.getBoundingClientRect().top < -4));
-    if (lets) return; e.preventDefault();
-    const step = Math.max(-0.5, Math.min(0.5, e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 300 : 1) * (pinch ? 0.012 : 0.0016))); idle = false;
-    if (fly) { stretch(Math.exp(step)); return; }
-    const r = o.canvas.getBoundingClientRect(), t = controls.target; ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera);
-    const y = ray.ray.direction.y, reach = y < -0.01 ? (t.y - ray.ray.origin.y) / y : Infinity, D = camera.position.distanceTo(t); if (reach < D * 2.2) grip.copy(ray.ray.origin).addScaledVector(ray.ray.direction, reach); else grip.copy(t);
-    if (!pull) pullAt = now - 16; pull = Math.max(-2.2, Math.min(2.2, pull + step)); dirty = true;
-  }, { passive: false, capture: true });
+  const TILT = controls.maxPolarAngle, rest = () => Math.atan2(Math.hypot(home.pos.x - home.target.x, home.pos.z - home.target.z), home.pos.y), tilt = () => TILT - Math.max(0, TILT - rest() - 0.004) * away();
+  let pull = 0, pullAt = 0; const grip = { at: new THREE.Vector3(), near: 0, draw: 1 }, glide = { vx: 0, vy: 0, x: 0, y: 0, t: 0 };
+  const landing = () => (fly ? { eye: fly.to, aim: fly.tTo } : { eye: camera.position, aim: controls.target });
+  // How far the middle of the view may travel: over the whole map up close, and less from further out, so bare ground never shows.
+  const NEAR = [-1600, -1200, 2650, 700], FAR = [-860, -900, 1700, 400];
+  const hem = (eye: THREE.Vector3, aim: THREE.Vector3) => {
+    const k = Math.min(1, Math.max(0, (eye.distanceTo(aim) - 800) / Math.max(1, controls.maxDistance * 0.97 - 800))), lim = NEAR.map((v, i) => v + (FAR[i] - v) * k * k * (3 - 2 * k));
+    const x = Math.min(lim[2], Math.max(lim[0], aim.x)) - aim.x, z = Math.min(lim[3], Math.max(lim[1], aim.z)) - aim.z; aim.x += x; aim.z += z; eye.x += x; eye.z += z; return Math.hypot(x, z);
+  };
+  const toward = (x: number, y: number) => { const r = o.canvas.getBoundingClientRect(); ptr.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ptr, camera); return ray.ray; };
+  const pick = (x: number, y: number) => { toward(x, y); return (ray.intersectObjects(proxies.filter((p) => shown(p.userData.id)), false)[0]?.object.userData.id as string) ?? null; };
+  // The ground under a point on screen. Above the horizon it is the furthest ground in that direction.
+  const ground = (x: number, y: number) => { const q = toward(x, y), t = controls.target, far = 5200, d = q.direction.y < -0.02 ? Math.min(far, (t.y - q.origin.y) / q.direction.y) : far, p = q.origin.clone().addScaledVector(q.direction, d); p.y = t.y; return p; };
+  // One step of a zoom. The camera closes in on the held point; if that is a building, or far off, the view swings round to
+  // face it on the way and lifts a little, so the building arrives in the middle and is seen from above the trees.
+  function scale(eye: THREE.Vector3, aim: THREE.Vector3, k: number) {
+    let f = Math.exp(k); const d = eye.distanceTo(aim), P = grip.at;
+    if (f < 1) { const R = eye.distanceTo(P); f = Math.max(f, Math.min(1, grip.near / R), Math.min(1, controls.minDistance / d)); } else f = Math.min(f, controls.maxDistance / d);
+    if (Math.abs(f - 1) < 1e-6) return false;
+    const hold = f > 1 && grip.draw > 1 ? aim.clone() : P; eye.sub(hold).multiplyScalar(f).add(hold); aim.sub(hold).multiplyScalar(f < 1 ? Math.pow(f, grip.draw) : f).add(hold);
+    let hx = eye.x - aim.x, hz = eye.z - aim.z, flat = Math.hypot(hx, hz) || 1, lift = eye.y - aim.y; const max = controls.maxDistance * 0.995;
+    if (Math.hypot(flat, lift) > max) { const n = Math.sqrt(Math.max(1, max * max - lift * lift)); aim.x = eye.x - (hx / flat) * n; aim.z = eye.z - (hz / flat) * n; hx *= n / flat; hz *= n / flat; flat = n; }
+    const D = Math.hypot(flat, lift), low = Math.PI / 2 - rest(), rise = Math.atan2(lift, flat), want = low + (0.46 - low) * (1 - Math.min(1, Math.max(0, (D - 420) / 1000)));
+    if ((f < 1 && rise < want && D > 220) || (f > 1 && rise > want && rise < 0.6)) eye.y = aim.y + flat * Math.tan(rise + (want - rise) * Math.min(1, Math.abs(1 - f) * 1.3));
+    hem(eye, aim); return true;
+  }
   function flyTo(pos: THREE.Vector3, target: THREE.Vector3) {
-    level(false); pull = 0; dirty = true; if (reduce) { camera.position.copy(pos); controls.target.copy(target); return; }
+    pull = glide.t = 0; dirty = true; if (reduce) { camera.position.copy(pos); controls.target.copy(target); return; }
     const far = camera.position.distanceTo(pos); fly = { from: camera.position.clone(), to: pos, tFrom: controls.target.clone(), tTo: target, t0: performance.now(), dur: Math.min(2400, 1000 + far * 0.5), lift: Math.min(260, far * 0.14) };
   }
   function select(id: string | null) {
@@ -170,24 +179,59 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
   };
   document.fonts?.ready.then(measure);
 
-  // ---------- Pointer ----------
-  // A tap is a short press that barely moves; anything else is the visitor turning the scene.
+  // ---------- Gestures ----------
   // Hover only means something with a mouse: on touch it would leave a building lit after the finger lifts.
-  const pick = (e: PointerEvent) => {
-    const r = o.canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera);
-    return (ray.intersectObjects(proxies.filter((p) => shown(p.userData.id)), false)[0]?.object.userData.id as string) ?? null;
-  };
-  let down: { id: number; x: number; y: number; t: number } | null = null, multi = false; const touching = new Set<number>();
-  o.canvas.addEventListener('pointerdown', (e) => { touching.add(e.pointerId); if (touching.size > 1) multi = true; if (e.isPrimary) { down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; multi = touching.size > 1; } });
-  o.canvas.addEventListener('pointercancel', (e) => { touching.delete(e.pointerId); down = null; });
-  o.canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons) return; const id = pick(e); if (id !== hover) { hover = id; paint(); o.canvas.style.cursor = id ? 'pointer' : 'grab'; } });
+  o.canvas.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons) return; const id = pick(e.clientX, e.clientY); if (id !== hover) { hover = id; paint(); o.canvas.style.cursor = id ? 'pointer' : 'grab'; } });
   o.canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && hover) { hover = null; paint(); } });
-  o.canvas.addEventListener('pointerup', (e) => {
-    touching.delete(e.pointerId); const d = down; down = null; if (!d || d.id !== e.pointerId || multi || e.button > 0) return;
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > (e.pointerType === 'mouse' ? 5 : 12) || performance.now() - d.t > 500) return;
-    // Tapping empty ground only closes an open building; it never jumps the camera otherwise.
-    const id = pick(e); if (id) { if (id !== selected) select(id); } else if (selected) { selected = null; for (const el of labelEls.values()) el.classList.remove('on'); paint(); o.onSelect(null); }
-  });
+  let tapped = { t: 0, x: 0, y: 0 };
+  const hurry = () => { if (fly) fly.dur = Math.min(fly.dur, performance.now() - fly.t0 + 160); };
+  const rig = {
+    move(dx: number, dy: number, x: number, y: number) {
+      const { eye, aim } = landing(), test = !dx && !dy; if (test) dy = -20; const d = eye.distanceTo(aim), half = Math.tan((camera.fov * Math.PI) / 360), h = o.canvas.clientHeight;
+      // The ground keeps pace with the finger at the depth it touched, within reason near the horizon.
+      const R = fly ? d : Math.min(d * 2.6, Math.max(d * 0.5, camera.position.distanceTo(ground(x, y)))), px = (2 * R * half) / h, deep = px / Math.max(0.4, eye.y / R), fx = aim.x - eye.x, fz = aim.z - eye.z, n = Math.hypot(fx, fz) || 1;
+      const X = (fx / n) * dy * deep + (fz / n) * dx * px, Z = (fz / n) * dy * deep - (fx / n) * dx * px, want = Math.hypot(X, Z); if (!want) return 1;
+      const e = test ? eye.clone() : eye, a = test ? aim.clone() : aim, x0 = a.x, z0 = a.z; e.x += X; a.x += X; e.z += Z; a.z += Z; hem(e, a); if (!test) { idle = false; dirty = true; } return ((a.x - x0) * X + (a.z - z0) * Z) / (want * want);
+    },
+    turn(across: number, up: number) {
+      if (fly) { hurry(); return; } idle = false; const t = controls.target, s = new THREE.Spherical().setFromVector3(v.copy(camera.position).sub(t)); s.theta += across; s.phi = Math.min(tilt(), Math.max(0.06, s.phi - up)); camera.position.copy(t).add(v.setFromSpherical(s)); dirty = true;
+    },
+    hold(x: number, y: number) {
+      let id = nameAt(x, y) ?? pick(x, y); const spot = ray.intersectObjects(proxies.filter((p) => shown(p.userData.id)), false)[0]?.point, p = ground(x, y), d = camera.position.distanceTo(controls.target);
+      id ??= nameNear(x, y);
+      // A courtyard belongs to its building too.
+      if (!id) { let best = 1e9; for (const l of o.landmarks) { const fp = site.landmarks[l.id]; if (!fp || !shown(l.id)) continue; const size = fp.size[0] * fp.size[1]; if (Math.abs(p.x - fp.c[0]) < fp.size[0] / 2 + 12 && Math.abs(p.z - fp.c[1]) < fp.size[1] / 2 + 12 && size < best) { best = size; id = l.id; } } }
+      // A zoom stops where the whole building is in view.
+      const near = !id ? 0 : id === 'kartavya-path' ? 90 : Math.max(95, extent.get(id)! * 1.5 + info.get(id)!.height), arrived = !!id && camera.position.distanceTo(anchors.get(id)!) < near * 1.1;
+      // Already at the building: a further zoom goes to the exact spot under the pointer.
+      if (arrived && spot) { grip.at.copy(spot); grip.near = 45; grip.draw = 1; }
+      else if (id && !arrived) { const a = anchors.get(id)!; grip.at.set(a.x, groundY(a.x, a.z) + info.get(id)!.height * 0.3, a.z); grip.near = near; grip.draw = 2.2; }
+      else { const R = camera.position.distanceTo(p); p.x = Math.min(NEAR[2], Math.max(NEAR[0], p.x)); p.z = Math.min(NEAR[3], Math.max(NEAR[1], p.z)); p.y = groundY(p.x, p.z); grip.at.copy(p); grip.near = 60; grip.draw = 1 + Math.min(1.2, Math.max(0, R / d - 1.3) * 1.5); }
+    },
+    zoom(by: number, eased: boolean) {
+      idle = false; dirty = true; if (fly) { stretch(Math.exp(by)); return; }
+      if (eased && !reduce) { if (!pull) pullAt = performance.now() - 16; pull = Math.max(-2.2, Math.min(2.2, pull + by)); } else scale(camera.position, controls.target, by);
+    },
+    widest: () => { const { eye, aim } = landing(); return !selected && eye.distanceTo(aim) > controls.maxDistance * 0.985; },
+    tap(x: number, y: number, touch: boolean) {
+      // A tap on a building goes there. A second tap in the same place moves closer. Tapping empty ground closes an open building.
+      const id = pick(x, y), now = performance.now(), again = now - tapped.t < 340 && Math.hypot(x - tapped.x, y - tapped.y) < (touch ? 34 : 8); tapped = { t: again ? 0 : now, x, y };
+      if (id && id !== selected) select(id); else if (again && !fly) { rig.hold(x, y); closer(Math.log(0.42)); }
+      else if (!id && selected) { selected = null; for (const el of labelEls.values()) el.classList.remove('on'); paint(); o.onSelect(null); report(); }
+    },
+    stop() { glide.t = 0; },
+    glide(vx: number, vy: number, x: number, y: number) { if (!reduce && Math.hypot(vx, vy) > 0.15) Object.assign(glide, { vx, vy, x, y, t: performance.now() }); },
+    done: () => report(),
+  };
+  const nameAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest('.vista-label') as HTMLElement | null)?.dataset.id ?? null;
+  // Far off, a building is a few pixels wide, so pointing just beside its name counts as pointing at it.
+  const nameNear = (x: number, y: number) => {
+    let id: string | null = null, best = 32; for (const [k, t] of tags) { if (!t.named || t.el.style.visibility !== 'visible') continue; const r = t.el.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < best) { best = d; id = k; } } return id;
+  };
+  // A short flight that ends where a zoom of this size would.
+  const closer = (by: number) => { const eye = camera.position.clone(), aim = controls.target.clone(); for (let i = 0; i < 12; i++) scale(eye, aim, by / 12); flyTo(eye, aim); const f = fly as { dur: number; lift: number } | null; if (f) { f.dur = 460; f.lift = 0; } };
+  const stretch = (by: number) => { if (!fly) return; const a = fly.to.clone().sub(fly.tTo); a.setLength(Math.min(controls.maxDistance, Math.max(controls.minDistance, a.length() * by))); fly.to = fly.tTo.clone().add(a); };
+  listen(o.canvas.parentElement!, o.canvas, rig);
 
   // ---------- Framing ----------
   // The opening view stands behind Rashtrapati Bhavan and looks down Kartavya Path to India Gate. The horizon sits just under
@@ -248,7 +292,7 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
     map.addEventListener('click', (e) => { const id = mapPick(e); if (id && id !== selected) select(id); });
     map.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const id = mapPick(e); map.style.cursor = id ? 'pointer' : 'default'; map.title = id ? info.get(id)!.title : ''; if (id !== hover) { hover = id; paint(); } });
     map.addEventListener('pointerleave', () => { if (hover) { hover = null; paint(); } });
-    new ResizeObserver(() => { sizeMap(); dirty = true; }).observe(map);
+    new ResizeObserver(() => { sizeMap(); drawMap(); dirty = true; }).observe(map); // drawn at once, since the scene may be scrolled out of sight
     return drawMap;
   });
 
@@ -312,15 +356,11 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
       const f = fly, k = Math.min(1, (now - f.t0) / f.dur), e = ease(Math.max(0, k)); camera.position.lerpVectors(f.from, f.to, e); camera.position.y += Math.sin(e * Math.PI) * f.lift; controls.target.lerpVectors(f.tFrom, f.tTo, e); if (k >= 1) fly = null; dirty = true;
     }
     if (pull) {
-      // Every step scales the view about the point under the cursor, so zooming feels the same wherever the camera is.
-      const k = Math.abs(pull) < 0.004 ? pull : pull * Math.min(1, (now - pullAt) / 70); pull -= k; pullAt = now;
-      const t = controls.target, d = camera.position.distanceTo(t), f = Math.min(controls.maxDistance / d, Math.max(controls.minDistance / d, Math.exp(k))); camera.position.sub(grip).multiplyScalar(f).add(grip); t.sub(grip).multiplyScalar(f).add(grip); dirty = true;
-      if (Math.abs(f - Math.exp(k)) > 1e-6) pull = 0; if (!pull) report();
+      const k = Math.abs(pull) < 0.004 ? pull : pull * Math.min(1, (now - pullAt) / 70); pull -= k; pullAt = now; if (!scale(camera.position, controls.target, k)) pull = 0; dirty = true; if (!pull) report();
     }
-    // The further out, the closer the view is held to the middle of the axis, so nobody reaches the edge of the map.
-    const t = controls.target; t.y = Math.min(70, Math.max(0, t.y));
-    if (!fly) { const k = 1 - away(), h = home.target, x = Math.min(h.x + (2650 - h.x) * k, Math.max(h.x + (-1600 - h.x) * k, t.x)) - t.x, z = Math.min(h.z + (700 - h.z) * k, Math.max(h.z + (-1200 - h.z) * k, t.z)) - t.z; if (Math.abs(x) + Math.abs(z) > 0.01) { t.x += x; t.z += z; camera.position.x += x; camera.position.z += z; dirty = true; } }
-    if (!held) controls.maxPolarAngle = fly ? TILT : tilt();
+    if (glide.t) { const dt = Math.min(40, now - glide.t), e = Math.exp(-dt / 190); glide.t = now; if (rig.move(glide.vx * dt, glide.vy * dt, glide.x, glide.y) < 0.15 || Math.hypot(glide.vx, glide.vy) < 0.02) { glide.t = 0; report(); } glide.vx *= e; glide.vy *= e; }
+    const t = controls.target; t.y = Math.min(70, Math.max(0, t.y)); if (!fly && hem(camera.position, t) > 0.01) dirty = true;
+    controls.maxPolarAngle = fly ? TILT : tilt();
     controls.update(); const floor = groundY(camera.position.x, camera.position.z) + 5; if (camera.position.y < floor) { camera.position.y = floor; camera.lookAt(t); }
     if (!dirty) {
       // At rest: bring back full sharpness once, then stop drawing.
@@ -338,7 +378,7 @@ export async function mountVista(o: VistaOptions): Promise<Vista> {
   requestAnimationFrame(tick); o.onProgress?.(1);
   const api: Vista = {
     select, reset: () => select(null), setMode, setGroup(g) { group = g; paint(); },
-    zoom(by) { idle = false; if (fly) stretch(by); else { const a = camera.position.clone().sub(controls.target); a.setLength(Math.min(controls.maxDistance, Math.max(controls.minDistance, a.length() * by))); flyTo(controls.target.clone().add(a), controls.target.clone()); fly && ((fly as { dur: number; lift: number }).dur = 420, (fly as { lift: number }).lift = 0); } report(); },
+    zoom(by) { idle = false; if (fly) stretch(by); else { grip.at.copy(controls.target); grip.near = 0; grip.draw = 1; closer(Math.log(by)); } report(); },
   };
   if (import.meta.env.DEV) Object.assign(window, { __vista: { api, camera, controls, renderer, scene, missing: ids.filter((i) => !MODELS[i]), stop() { idle = false; fly = null; },
     sheet(views: number[][], cols: number, W = 1440, H = 860) {
