@@ -19,7 +19,7 @@ export const GET: APIRoute = ({ site }) => {
   const group = (k: Entry['kind'][]) => entries.filter((e) => k.includes(e.kind)).map(line).join('\n\n');
   const stateLine = (s: (typeof states)[number]) => {
     const gov = s.governing ? party(s.governing).name : null;
-    return `- [${s.name}](${u(`/states/${s.slug}/`)}): ${s.ls} Lok Sabha seats (${s.lsProposed} under the Delimitation Bills${s.lsByPopulation != null ? `, ${s.lsByPopulation} by 2027 population` : ''})${s.rs ? `, ${s.rs} Rajya Sabha` : ''}${s.assembly ? `, Assembly of ${s.assembly}` : ''}${s.council ? `, Legislative Council of ${s.council}` : ''}${gov ? `. Chief Minister's party: ${gov}` : ''}.`;
+    return `- [${s.name}](${u(`/states/${s.slug}/`)}): ${s.ls} Lok Sabha seats (${s.lsProposed} after delimitation${s.lsByPopulation != null ? `, ${s.lsByPopulation} by 2027 population` : ''})${s.rs ? `, ${s.rs} Rajya Sabha` : ''}${s.assembly ? `, Assembly of ${s.assembly}` : ''}${s.council ? `, Legislative Council of ${s.council}` : ''}${gov ? `. Chief Minister's party: ${gov}` : ''}.`;
   };
   const body = `${header(u)}
 
@@ -61,9 +61,9 @@ ${group(['ministry'])}
 ## States and union territories
 ${states.map(stateLine).join('\n')}
 
-## The proposed Delimitation Commission
+## The Delimitation Commission
 ${delimitation.status}
-${(delimitation.bills as { title: string; role: string }[]).map((b) => `- ${b.title}: ${b.role}`).join('\n')}
+${(delimitation.acts as { title: string; role: string }[]).map((b) => `- ${b.title}: ${b.role}`).join('\n')}
 
 Members of the Commission:
 ${(delimitation.commission as { title: string; who: string; chosenBy: string }[]).map((m) => `- ${m.title}: ${m.who}. ${m.chosenBy}.`).join('\n')}

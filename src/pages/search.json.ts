@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
     ...entries.map((e) => ({ t: e.title, k: e.eyebrow, h: e.href, s: e.search.toLowerCase(), a: ALIAS[e.href] ?? '' })),
     ...states.map((s) => ({ t: s.name, k: s.type === 'state' ? 'State' : 'Union territory', h: `/states/${s.slug}/`, s: `${s.name} ${(s.aliases ?? []).join(' ')} state`.toLowerCase() })),
     { t: 'Parliament, seat by seat', k: 'Page', h: '/parliament/', s: 'parliament lok sabha rajya sabha seats' },
-    { t: 'The proposed Delimitation Commission', k: 'Page', h: '/delimitation/', s: 'delimitation commission seats 2026 bill' },
+    { t: 'The Delimitation Commission', k: 'Page', h: '/delimitation/', s: 'delimitation commission seats 2026 act bill 107th 132nd amendment women reservation' },
     { t: 'The chain inside a state', k: 'Page', h: '/chain/state/', s: 'state chain mla mlc governor speaker chief minister' },
     { t: 'Glossary', k: 'Page', h: '/glossary/', s: 'glossary terms meaning' },
   ];

@@ -21,9 +21,9 @@
       "label": "India Code (official repository of central Acts)",
       "url": "https://www.indiacode.nic.in/"
     },
-    "delimBill": {
-      "label": "PRS: The Delimitation (Second) Bill, 2026",
-      "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026"
+    "delimAct": {
+      "label": "Gazette of India: The Delimitation Act, 2026",
+      "url": "https://egazette.gov.in/WriteReadData/2026/278681.pdf"
     },
     "delimIssues": {
       "label": "PRS: Issues for Consideration, Delimitation Bills of November 2026",
@@ -447,14 +447,13 @@
     },
     {
       "id": "delimitation-commission",
-      "title": "Delimitation Commission (proposed)",
+      "title": "Delimitation Commission",
       "kind": "collective",
       "col": "selectors",
       "row": 8.5,
       "political": false,
       "href": "/delimitation/",
-      "status": "proposed",
-      "summary": "Under the Delimitation (Second) Bill, 2026, introduced on 30 November 2026: a chair who is or was a Supreme Court judge, the CEC or an Election Commissioner the CEC nominates, and the State Election Commissioner of the state concerned."
+      "summary": "Set up on 30 December 2026 for two years, under the Delimitation Act, 2026, to redraw Lok Sabha and Assembly constituencies: a chair who is or was a Supreme Court judge, the CEC or an Election Commissioner the CEC nominates, and the State Election Commissioner of the state concerned."
     }
   ],
   "edges": [
@@ -515,7 +514,7 @@
       "from": "state-assemblies",
       "to": "president",
       "type": "elects",
-      "condition": "Elected MLAs, including those of Delhi and Puducherry",
+      "condition": "Elected MLAs, including those of Delhi, Puducherry and Jammu and Kashmir",
       "citation": [
         "constitution:Art. 54, 55"
       ]
@@ -1070,20 +1069,18 @@
       "from": "council-of-ministers",
       "to": "delimitation-commission",
       "type": "appoints",
-      "status": "proposed",
       "condition": "The central government appoints the chair and fixes the Commission's term",
       "citation": [
-        "delimBill:Delimitation (Second) Bill, 2026"
+        "delimAct:Delimitation Act, 2026, s. 3"
       ]
     },
     {
       "from": "cec",
       "to": "delimitation-commission",
       "type": "member",
-      "status": "proposed",
       "condition": "The CEC, or an Election Commissioner the CEC nominates",
       "citation": [
-        "delimBill:Delimitation (Second) Bill, 2026"
+        "delimAct:Delimitation Act, 2026, s. 3"
       ]
     }
   ]
