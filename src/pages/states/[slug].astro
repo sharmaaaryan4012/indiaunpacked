@@ -33,8 +33,7 @@ const tEdges = stateTemplate.edges.filter((e: any) => bicameral || !e.bicameralO
 const verb: Record<string, string> = { elects: 'elects', appoints: 'formally appoints', selects: 'selects', recommends: 'chooses', nominates: 'nominates', removes: 'can remove', confidence: 'must keep the confidence of', advises: 'advises' };
 const isState = s.type === 'state';
 const align = (c: string) => (c === 'nda' ? 'part of the NDA' : c === 'india' ? 'part of the INDIA bloc' : 'in neither alliance');
-const gap = s.lsByPopulation != null ? s.lsProposed - s.lsByPopulation : 0;
-const oneLine = `${s.name} sends ${s.ls} MPs to the Lok Sabha${s.rs ? ` and ${s.rs} to the Rajya Sabha` : ''}. The next delimitation takes it to ${s.lsProposed}, ${gap > 0 ? `${gap} more than` : gap < 0 ? `${-gap} fewer than` : 'about what'} its 2027 population alone would give${gap === 0 ? '' : ''}.`;
+const oneLine = `${s.name} sends ${s.ls} MPs to the Lok Sabha${s.rs ? ` and ${s.rs} to the Rajya Sabha` : ''}. The next delimitation takes it to ${s.lsProposed}.${s.lsByPopulation == null ? '' : ` Shared by 2027 population, it would ${s.lsByPopulation === s.lsProposed ? 'also ' : ''}be ${s.lsByPopulation}.`}`;
 const kind = s.type === 'state' ? 'State' : 'Union territory';
 const desc = `Who governs ${s.name}, how its Governor and Chief Minister are chosen, and its seats by party: ${s.ls} Lok Sabha seats${s.rs ? `, ${s.rs} Rajya Sabha` : ''}${s.assembly ? `, an Assembly of ${s.assembly}` : ''}${s.council ? ` and a Legislative Council of ${s.council}` : ''}. Who governs, and how the Governor, Chief Minister and State Election Commissioner are chosen.`;
 ---

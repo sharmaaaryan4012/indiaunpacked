@@ -82,7 +82,7 @@ const desc = 'The Delimitation Commission under the Delimitation Act, 2026: who 
     <table id="seat-table">
       <thead><tr><th>State or UT</th><th class="num">Now</th><th class="num">After</th><th class="num">By population</th><th class="num">After vs population</th></tr></thead>
       <tbody>
-        {states.map((s) => { const d = s.lsProposed - (s.lsByPopulation ?? s.lsProposed); return <tr data-row={s.slug}><td>{s.name}</td><td class="num">{s.ls}</td><td class="num">{s.lsProposed}</td><td class="num">{s.lsByPopulation}</td><td class:list={['num', { up: d > 0, down: d < 0 }]}>{d > 0 ? `+${d}` : d}</td></tr>; })}
+        {states.map((s) => { const d = s.lsProposed - (s.lsByPopulation ?? s.lsProposed); return <tr data-row={s.slug}><td>{s.name}</td><td class="num">{s.ls}</td><td class="num">{s.lsProposed}</td><td class="num">{s.lsByPopulation}</td><td class="num">{d > 0 ? `+${d}` : d}</td></tr>; })}
         <tr><th>Total</th><th class="num">{totalNow}</th><th class="num">{totalNew}</th><th class="num">{states.reduce((a, s) => a + (s.lsByPopulation ?? 0), 0)}</th><th class="num"></th></tr>
       </tbody>
     </table>
@@ -116,8 +116,6 @@ const desc = 'The Delimitation Commission under the Delimitation Act, 2026: who 
   .tile .n { font-size: clamp(1.5rem, 4vw, 2.2rem); color: var(--ink); line-height: 1.1; }
   .tile.hot .n { color: var(--red-sandstone); }
   .tile .l { font-size: 0.85rem; color: var(--ink-2); }
-  :global(td.up) { color: #8fc27a; }
-  :global(td.down) { color: #f08a4b; }
   .commission { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: start; }
   @media (max-width: 900px) { .commission { grid-template-columns: 1fr; } }
   .commission h2 { margin-top: 0.4em; }
@@ -153,30 +151,26 @@ const desc = 'The Delimitation Commission under the Delimitation Act, 2026: who 
     q('[data-t="new"]').textContent = String(s.lsProposed);
     q('[data-t="pop"]').textContent = s.lsByPopulation == null ? 'n/a' : String(s.lsByPopulation);
     q('[data-t="share"]').textContent = `${pct(s.ls, now)} → ${pct(s.lsProposed, nu)}`;
-    const gap = s.lsByPopulation == null ? 0 : s.lsProposed - s.lsByPopulation;
-    q('[data-impact-line]').textContent = gap > 0
-      ? `${s.name} goes from ${s.ls} to ${s.lsProposed} seats: ${gap} more than its 2027 population alone would give.`
-      : gap < 0
-      ? `${s.name} goes from ${s.ls} to ${s.lsProposed} seats: ${-gap} fewer than its 2027 population alone would give.`
-      : `${s.name} goes from ${s.ls} to ${s.lsProposed} seats, about what its 2027 population would give.`;
+    const same = s.lsByPopulation === s.lsProposed;
+    q('[data-impact-line]').textContent = `${s.name} goes from ${s.ls} to ${s.lsProposed} seats.${s.lsByPopulation == null ? '' : ` Shared by 2027 population, it would ${same ? 'also ' : ''}be ${s.lsByPopulation}.`}`;
     const who = q('[data-third-who]'), trace = q('[data-third-trace]'), tally = q('[data-tally]');
     if (s.third === 'governor-nominee') {
       who.textContent = 'A person nominated by the Governor (the Act makes this exception for Meghalaya and Nagaland).';
       trace.innerHTML = `<span class="tag union">Union government</span> ${esc(data.exceptions['governor-nominee'])}`;
-      tally.textContent = 'For this state, all 3 voting members trace to the Union government.';
+      tally.textContent = 'The central government appoints the chair. The CEC sits by office. The state member is nominated by the Governor.';
     } else if (s.type === 'state') {
       who.textContent = `The State Election Commissioner of ${s.name}.`;
       const g = s.governing;
       trace.innerHTML = `<span class="tag state">State government</span> appointed by the Governor on the advice of ${s.name}'s government (Art. 243K)${g ? `, now led by the <span class="swatch" style="background:${g.color}"></span>${esc(g.name)} (${esc(g.coalition)})` : ''}.`;
-      tally.textContent = `For ${s.name}: 2 of 3 voting members trace to the Union government, 1 to the state government${g ? (g.nda ? ', which is also from the NDA' : `, which is not from the NDA`) : ''}.`;
+      tally.textContent = 'The central government appoints the chair. The CEC sits by office. The state member is appointed by the Governor.';
     } else if (s.type === 'ut-legislature') {
       who.textContent = `The State Election Commissioner for ${s.name}. The Act counts a union territory with an Assembly as a state.`;
       trace.innerHTML = '<span class="tag union">Union government</span> appointed under Art. 243K, with the union territory\'s Administrator in the Governor\'s place (Art. 243L). The President appoints the Administrator on the Union government\'s advice.';
-      tally.textContent = `For ${s.name}, all 3 voting members trace to the Union government.`;
+      tally.textContent = 'The central government appoints the chair. The CEC sits by office. The state member is appointed by the union territory\'s Administrator.';
     } else {
       who.textContent = `The Act names no third member for ${s.name}.`;
       trace.textContent = 'It gives this seat to the State Election Commissioner of the state concerned, and counts only union territories with an Assembly as states.';
-      tally.textContent = `For ${s.name}, the chair and the Election Commission member trace to the Union government.`;
+      tally.textContent = 'The central government appoints the chair. The CEC sits by office.';
     }
     const noAssoc = s.type === 'ut';
     for (const el of document.querySelectorAll<HTMLElement>('[data-assoc-some]')) el.hidden = noAssoc;
